@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use these workflows or templates, please cite this repository and associated publications."
+authors:
+  - family-names: "Sun"
+    given-names: "Xiangrong"
+    email: "sxr3339856719@gmail.com"
+    affiliation: "Chinese Academy of Agricultural Sciences (CAAS) & University College Dublin (UCD)"
+title: "BioMultiOmics-Toolkit: Reproducible Genomics, Single-Cell, GWAS & Post-GWAS Workflows"
+version: 1.0.0
+date-released: 2026-12-19
+url: "https://github.com/sunxiangrong/BioMultiOmics-Toolkit"
+repository-code: "https://github.com/sunxiangrong/BioMultiOmics-Toolkit"
+license: MIT
