@@ -29,3 +29,7 @@
 | `01_colocalization_gwas_ieqtl.R` | GWAS 与细胞类型互作 ieQTL（或 bulk eQTL）分染色体贝叶斯共定位 | R, data.table, coloc |
 | `02_functional_enrichment_sldsc.py` | **[experimental 原型]** 分层 LD Score 回归（S-LDSC）表观注释遗传力富集（0/1-based 防御 + Block Jackknife + BH-FDR；基准验证通过前不作为官方 LDSC 替代） | Python, NumPy, SciPy, statsmodels |
 | `03_enhancer_matched_background_enrichment.py` | 活性增强子（E5）AF + TSS 距离匹配背景置换富集（流式读取 + Wilson 95% CI） | Python, pandas, NumPy |
+| `04_ldak_sumher_matched_heritability.sh` + `04b_match_qtl_background_snps.py` | LDAK 6.1 `--sum-hers` 目标 QTL SNP vs MAF/LD 匹配对照遗传力比较 | LDAK 6.1, Python |
+| `05_e5_circular_shift_permutation.py` | 全基因组 10,000 次循环平移置换检验（活性增强子/染色质状态富集 + BH-FDR） | Python, NumPy, statsmodels |
+| `06_ieqtl_dwls_and_omiga_driver.sh` | 细胞类型互作 ieQTL（DWLS 去卷积 → OmiGA 双精度交互 cis-QTL 驱动模板） | OmiGA, PLINK |
+| `07_scpagwas_cell_trait_mapping.py` | 单细胞 scPagwas 分层下采样预处理与细胞数审计模板（防百万级图谱 OOM） | Python, Scanpy, pandas |
