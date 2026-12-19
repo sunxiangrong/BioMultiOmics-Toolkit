@@ -16,6 +16,9 @@
 | `03_regional_locus_ld_and_coloc_plot.ipynb` | 区域位点双轨图（GWAS + QTL/ieQTL + LD $r^2$ 着色） | 候选共定位基因座（如 *FXYD1* / *STXBP1* / *RIGI*）局部展示 |
 | `04_cross_species_heatmap_and_upset.ipynb` | 跨组织/跨物种相关性热图 + 多模态信号共享 UpSet 图 | 组织/细胞类型保守性比较、多模态 QTL 交集展示（附 R Circos 入口） |
 | `05_ml_regression_roc_confusion_matrix.ipynb` | 回归预测散点 + ROC 曲线 + 混淆矩阵三联图 | SNP 表型预测、基因组选择与深度学习模型 CV 评估 |
+| `06_gwas_bulk_ieqtl_joint_locus_plot.ipynb` | 三轨联合区域关联图（GWAS + bulk molQTL + 细胞互作 ieQTL + LD $r^2$） | 候选共定位位点跨 bulk 与单细胞互作层面的三轨展示（严格区分 LD 缺失与 0） |
+| `07_ldak_matched_h2_violin_plot.ipynb` | 配对遗传力对比小提琴图（molQTL vs 匹配对照 $h^2$ 与 $\Delta h^2$） | LDAK SumHer 多类分子 QTL 遗传力比较与配对 Wilcoxon + BH-FDR 检验 |
+| `08_scrna_lineage_trait_fdr_dotplot.ipynb` | 单细胞谱系 × 细胞类型性状富集图（scPagwas $-\log_{10}(\mathrm{FDR})$） | 单细胞图谱跨谱系复杂性状关联显著性与细胞规模展示 |
 
 ## 二、 [`02_analysis_notebooks/`](02_analysis_notebooks/) — 按分析方法拆分的交互式 Notebook
 
