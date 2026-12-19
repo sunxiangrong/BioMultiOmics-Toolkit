@@ -35,3 +35,5 @@
 | `07_scpagwas_cell_trait_mapping.py` | 单细胞 scPagwas 分层下采样预处理与细胞数审计模板（防百万级图谱 OOM） | Python, Scanpy, pandas |
 | `08_mashr_cross_tissue_sharing.R` | 多组织/多条件分子 QTL 效应共享与特异性估计（MashR：PCA + Extreme Deconvolution + 经典协方差） | R, mashr, data.table |
 | `09_mesusie_multi_ancestry_finemap.R` | 跨群体/双品种联合精细定位（MESuSiE：等位基因对齐、局部 LD 矩阵与高 PIP 可信集分类） | R, MESuSiE, snpStats, dplyr |
+| `10_fastenloc_finemap_coloc.sh` + `10b_fastenloc_bayesian_fdr.py` | fastENLOC 精细定位整合共定位（`susie2enloc` + `-go`/`-gwas` 批量运行 + 全基因组 Bayesian FDR / GRCP 双口径汇总） | fastENLOC, Python, pandas |
+| `11_twas_spredixcan_smultixcan.sh` | 多组织/多分子表型 TWAS 批量驱动（S-PrediXcan 单组织 + S-MultiXcan 跨组织联合检验，含 `--keep_non_rsid`） | MetaXcan, Python |
