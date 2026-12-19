@@ -1,0 +1,31 @@
+# 01_server_pipelines｜服务器端数据处理与分析流程
+
+本目录收纳需要在 **Linux HPC 集群** 上运行的重计算数据处理与统计分析脚本，**按分析阶段与方法组织**（非按零散项目堆放）。
+
+## 模块索引
+
+### 1. [`01_wgs_variant_calling/`](01_wgs_variant_calling/) — 基因组学 WGS 与填充
+| 文件 | 功能 | 核心工具 |
+| :--- | :--- | :--- |
+| `01_wgs_gatk4_gvcf_and_joint_calling.sh` | 单样本 fastp 质控 → BWA-MEM 比对 → MarkDuplicates → 分染色体 GATK4 HaplotypeCaller（带原子 `.done` 哨兵） | fastp, BWA, samtools, GATK4 |
+| `02_imputation_glimpse2_and_beagle.sh` | GLIMPSE2 参考面板分块（严格区分 buffer 与核心区）+ Beagle 目标 VCF 左对齐/拆分与填充 | GLIMPSE2, bcftools, Beagle |
+
+### 2. [`02_rnaseq_and_scrna_preprocessing/`](02_rnaseq_and_scrna_preprocessing/) — 转录组与单细胞前处理
+| 文件 | 功能 | 核心工具 |
+| :--- | :--- | :--- |
+| `01_rnaseq_star2pass_ase_guide.md` | Bulk RNA-seq 模块化 Snakemake 流程指南（fastp → STAR 2-pass → 定量 → GLIMPSE2 → WASP/ASE） | Snakemake, STAR, WASP |
+| `02_export_seurat_group_mean.R` | 从 Seurat `.rds` 对象按分组导出平均表达矩阵与细胞数（兼容 Seurat v4/v5） | R, Seurat, data.table |
+| `03_cross_species_scrna_bridge.py` | 人–羊跨物种单细胞/组织伪批量表达桥接与 Spearman 相关性热图（含 log1p 值域防御） | Python, Scanpy, pandas |
+
+### 3. [`03_gwas_and_meta/`](03_gwas_and_meta/) — 群体 GWAS 与出图
+| 文件 | 功能 | 核心工具 |
+| :--- | :--- | :--- |
+| `01_gcta_fastgwa_parallel_driver.sh` | 带 CPU 负载与可用内存门控的并行 GCTA fastGWA 驱动模板（支持羊 26 / 牛 29 对常染色体） | GCTA64, flock |
+| `02_gwas_manhattan_qq_cmplot.R` | 全基因组曼哈顿图、QQ 图与 $\lambda_{GC}$ 批量计算（严格拦截 `P = 0`） | R, data.table, CMplot |
+
+### 4. [`04_post_gwas_methods/`](04_post_gwas_methods/) — Post-GWAS 核心统计方法
+| 文件 | 功能 | 核心工具 |
+| :--- | :--- | :--- |
+| `01_colocalization_gwas_ieqtl.R` | GWAS 与细胞类型互作 ieQTL（或 bulk eQTL）分染色体贝叶斯共定位 | R, data.table, coloc |
+| `02_functional_enrichment_sldsc.py` | **[experimental 原型]** 分层 LD Score 回归（S-LDSC）表观注释遗传力富集（0/1-based 防御 + Block Jackknife + BH-FDR；基准验证通过前不作为官方 LDSC 替代） | Python, NumPy, SciPy, statsmodels |
+| `03_enhancer_matched_background_enrichment.py` | 活性增强子（E5）AF + TSS 距离匹配背景置换富集（流式读取 + Wilson 95% CI） | Python, pandas, NumPy |
