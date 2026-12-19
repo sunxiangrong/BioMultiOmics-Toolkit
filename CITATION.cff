@@ -3,7 +3,7 @@ message: "If you use these workflows or templates, please cite this repository a
 authors:
   - family-names: "Sun"
     given-names: "Xiangrong"
-    email: "sxr3339856719@gmail.com"
+    email: "xiangrong.sun@ucdconnect.ie"
     affiliation: "Chinese Academy of Agricultural Sciences (CAAS) & University College Dublin (UCD)"
 title: "BioMultiOmics-Toolkit: Reproducible Genomics, Single-Cell, GWAS & Post-GWAS Workflows"
 version: 1.0.0
