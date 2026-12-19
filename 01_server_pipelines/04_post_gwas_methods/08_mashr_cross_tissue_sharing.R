@@ -12,9 +12,11 @@
 #   5. seed        : [可选] 固定随机种子（默认 9823）
 #
 # 【注意事项 / 踩坑提示】
-#   1. 列顺序严格对齐：random 与 strong 矩阵的组织列名与顺序必须完全一致，否则脚本直接中止报错。
-#   2. 相关性结构 Vhat：使用 random 子集估计组织间零相关矩阵（处理样本重叠导致的误差相关性）。
-#   3. 断点复用：若输出目录已存在 U.ed.RDS，将直接复用数据驱动协方差矩阵，大幅节省重跑耗时。
+#   1. 输入契约（alpha=1）：输入矩阵必须是已标准化为单位标准误（SE=1）的 Z 值（Z = beta / SE）；
+#      若直接传入未标准化的原始 beta，请勿使用本脚本默认的 alpha=1（Shat 缺省为 1）。
+#   2. 列顺序与唯一性严格对齐：random 与 strong 矩阵均不得含重复 pair_id，且组织列名与顺序必须完全一致。
+#   3. 相关性结构 Vhat：使用 random 子集估计组织间零相关矩阵（处理样本重叠导致的误差相关性）。
+#   4. 断点复用：若输出目录已存在 U.ed.RDS，将直接复用数据驱动协方差矩阵，大幅节省重跑耗时。
 # ==============================================================================
 
 options(stringsAsFactors = FALSE)
@@ -30,9 +32,13 @@ if (length(args) < 4L || length(args) > 5L) {
 
 file_strong <- args[[1]]
 file_random <- args[[2]]
-dropna      <- as.logical(as.integer(args[[3]]))
+if (!args[[3]] %in% c("0", "1")) {
+  stop("Invalid <dropna> argument '", args[[3]], "': must be exactly '0' or '1'.")
+}
+dropna      <- args[[3]] == "1"
 dir_output  <- args[[4]]
 seed_val    <- if (length(args) == 5L) as.integer(args[[5]]) else 9823L
+if (is.na(seed_val)) stop("Invalid integer <seed>: ", args[[5]])
 
 read_matrix_file <- function(path) {
   if (!file.exists(path)) stop("Input file not found: ", path)
@@ -42,30 +48,39 @@ read_matrix_file <- function(path) {
   return(as.data.frame(fread(path, sep = "\t", header = TRUE)))
 }
 
+validate_z_df <- function(df, label, drop_na_rows) {
+  if (!"pair_id" %in% colnames(df)) stop("Missing 'pair_id' column in ", label, " matrix.")
+  if (anyNA(df$pair_id) || anyDuplicated(df$pair_id) > 0L) {
+    stop(label, " matrix contains missing or duplicate 'pair_id' entries.")
+  }
+  rn <- as.character(df$pair_id)
+  df$pair_id <- NULL
+  if (ncol(df) < 2L) stop(label, " matrix must contain at least 2 conditions/tissues.")
+  mat <- data.matrix(df)
+  rownames(mat) <- rn
+  # Reject +/-Inf before handling NA
+  if (any(is.infinite(mat))) stop(label, " matrix contains +/-Inf values.")
+  if (isTRUE(drop_na_rows)) {
+    mat <- mat[rowSums(is.na(mat)) == 0L, , drop = FALSE]
+  } else {
+    mat[is.na(mat)] <- 0.0
+  }
+  if (nrow(mat) == 0L || !all(is.finite(mat))) {
+    stop(label, " matrix is empty or contains non-finite values after NA handling.")
+  }
+  return(mat)
+}
+
 dir.create(dir_output, recursive = TRUE, showWarnings = FALSE)
 set.seed(seed_val)
 
 # Load strong signal Z-score matrix
 message("[1/5] Loading strong pairs: ", file_strong)
-z_strong <- read_matrix_file(file_strong)
-if (!"pair_id" %in% colnames(z_strong)) stop("Missing 'pair_id' column in strong matrix.")
-rownames(z_strong) <- z_strong$pair_id
-z_strong$pair_id <- NULL
-
-if (isTRUE(dropna)) {
-  z_strong <- z_strong[rowSums(is.na(z_strong)) == 0, , drop = FALSE]
-} else {
-  z_strong[is.na(z_strong)] <- 0
-}
-z_strong <- as.matrix(z_strong)
+z_strong <- validate_z_df(read_matrix_file(file_strong), "strong", dropna)
 
 # Load random background Z-score matrix for null correlation and mixture fitting
 message("[2/5] Loading random background pairs: ", file_random)
-z_random <- read_matrix_file(file_random)
-if (!"pair_id" %in% colnames(z_random)) stop("Missing 'pair_id' column in random matrix.")
-rownames(z_random) <- z_random$pair_id
-z_random$pair_id <- NULL
-z_random <- as.matrix(z_random)
+z_random <- validate_z_df(read_matrix_file(file_random), "random", dropna)
 
 if (!identical(colnames(z_random), colnames(z_strong))) {
   stop("Column names or ordering differ between random and strong matrices.")

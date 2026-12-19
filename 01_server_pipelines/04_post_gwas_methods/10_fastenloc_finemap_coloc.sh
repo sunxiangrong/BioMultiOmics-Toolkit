@@ -46,6 +46,15 @@ INPUT_MODE="${INPUT_MODE:-go}"       # "go" for *.pip.txt.gz, "gwas" for *.zscor
 SHRINKAGE_S="${SHRINKAGE_S:-0.1}"
 THREADS="${THREADS:-2}"
 
+if ! [[ "$THREADS" =~ ^[1-9][0-9]*$ ]]; then
+  echo "[ERROR] THREADS must be a positive integer, got '$THREADS'" >&2
+  exit 1
+fi
+if ! awk -v s="$SHRINKAGE_S" 'BEGIN { exit !(s + 0 > 0) }'; then
+  echo "[ERROR] SHRINKAGE_S must be a positive number, got '$SHRINKAGE_S'" >&2
+  exit 1
+fi
+
 usage() {
   cat >&2 <<EOF
 Usage:
@@ -70,11 +79,17 @@ if [[ "$mode" == "prep_eqtl" ]]; then
   [[ -f "$bim_file" ]] || { echo "[ERROR] PLINK .bim not found: $bim_file" >&2; exit 1; }
   mkdir -p "$out_dir"
 
-  # Build temporary 5-column VCF skeleton (CHR, POS[1-based], ID, A1, A2) from PLINK .bim
+  # Build temporary 5-column VCF skeleton (CHR, POS[1-based], ID, A1, A2) accepted by fastENLOC 3.1 susie2enloc
   tmp_vcf_gz="$(mktemp "${out_dir}/${tissue}.tmp_bim.XXXXXX.vcf.gz")"
   trap 'rm -f "$tmp_vcf_gz"' EXIT
 
-  awk 'BEGIN {OFS="\t"} {print $1, $4, $2, $5, $6}' "$bim_file" | gzip -c > "$tmp_vcf_gz"
+  awk 'BEGIN {OFS="\t"} {
+    if (NF < 6 || $4 !~ /^[0-9]+$/ || $5 == "" || $6 == "") {
+      printf("[ERROR] Malformed PLINK .bim line %d\n", NR) > "/dev/stderr";
+      exit 1;
+    }
+    print $1, $4, $2, $5, $6
+  }' "$bim_file" | gzip -c > "$tmp_vcf_gz"
 
   out_annot="${out_dir}/${tissue}.susie.annotation.vcf.gz"
   "$SUSIE2ENLOC_BIN" \
@@ -83,6 +98,7 @@ if [[ "$mode" == "prep_eqtl" ]]; then
     -tissue "$tissue" \
     | gzip -c > "$out_annot"
 
+  [[ -s "$out_annot" ]] || { echo "[ERROR] Empty SuSiE annotation output: $out_annot" >&2; exit 2; }
   echo "[OK] SuSiE annotation written -> $out_annot"
   exit 0
 fi

@@ -71,6 +71,27 @@ shift
 
 read -r -a qtl_arr <<< "$QTL_TYPES"
 
+validate_gwas_header() {
+  local gfile="$1"
+  local hdr
+  if [[ "$gfile" == *.gz ]]; then
+    hdr="$(gzip -dc "$gfile" | head -n 1)"
+  else
+    hdr="$(head -n 1 "$gfile")"
+  fi
+  for req_c in "$SNP_COL" "$A1_COL" "$A2_COL" "$BETA_COL" "$PVAL_COL"; do
+    if ! awk -v h="$hdr" -v c="$req_c" 'BEGIN {
+      n = split(h, a, /[ \t\r]+/);
+      found = 0;
+      for (i = 1; i <= n; i++) if (a[i] == c) found = 1;
+      exit !found
+    }'; then
+      echo "[ERROR] Required GWAS column '$req_c' not found in header of $gfile" >&2
+      exit 1
+    fi
+  done
+}
+
 if [[ "$mode" == "spredixcan" ]]; then
   [[ $# -eq 4 ]] || usage
   trait="$1"
@@ -82,17 +103,22 @@ if [[ "$mode" == "spredixcan" ]]; then
   [[ -f "$tissue_list" ]] || { echo "[ERROR] Tissue list not found: $tissue_list" >&2; exit 1; }
   [[ -n "$SPREDIXCAN_SCRIPT" && -f "$SPREDIXCAN_SCRIPT" ]] || { echo "[ERROR] Set SPREDIXCAN_SCRIPT to valid SPrediXcan.py" >&2; exit 1; }
   [[ -n "$MODEL_TREE_DIR" && -d "$MODEL_TREE_DIR" ]] || { echo "[ERROR] Set MODEL_TREE_DIR to valid model directory" >&2; exit 1; }
+  validate_gwas_header "$gwas_file"
 
   spred_out="${out_root}/01_spredixcan/${trait}"
   mkdir -p "$spred_out"
   produced=0
+  skipped=0
 
   while IFS=$'\t' read -r tissue _rest; do
     [[ -z "$tissue" || "$tissue" == "Tissue" || "$tissue" == \#* ]] && continue
     for qtl_type in "${qtl_arr[@]}"; do
       model_db="${MODEL_TREE_DIR}/${qtl_type}/${tissue}/dbs/${MODEL_DB_NAME}"
       cov_file="${MODEL_TREE_DIR}/${qtl_type}/${tissue}/dbs/${MODEL_COV_NAME}"
-      [[ -f "$model_db" && -f "$cov_file" ]] || continue
+      if [[ ! -f "$model_db" || ! -f "$cov_file" ]]; then
+        skipped=$((skipped + 1))
+        continue
+      fi
 
       out_csv="${spred_out}/${qtl_type}.${trait}.${tissue}.csv"
       if "$METAXCAN_PYTHON" "$SPREDIXCAN_SCRIPT" \
@@ -115,10 +141,10 @@ if [[ "$mode" == "spredixcan" ]]; then
   done < "$tissue_list"
 
   if [[ "$produced" -eq 0 ]]; then
-    echo "[ERROR] No S-PrediXcan outputs produced for trait ${trait}" >&2
+    echo "[ERROR] No S-PrediXcan outputs produced for trait ${trait} (skipped_missing_models=${skipped})" >&2
     exit 2
   fi
-  echo "[OK] S-PrediXcan finished (${produced} tissue-QTL runs) -> ${spred_out}"
+  echo "[OK] S-PrediXcan finished (${produced} tissue-QTL runs, skipped_missing_models=${skipped}) -> ${spred_out}"
   exit 0
 fi
 
@@ -132,6 +158,7 @@ if [[ "$mode" == "smultixcan" ]]; then
   [[ -n "$SMULTIXCAN_SCRIPT" && -f "$SMULTIXCAN_SCRIPT" ]] || { echo "[ERROR] Set SMULTIXCAN_SCRIPT to valid SMulTiXcan.py" >&2; exit 1; }
   [[ -n "$MODEL_TREE_DIR" && -d "$MODEL_TREE_DIR" ]] || { echo "[ERROR] Set MODEL_TREE_DIR to valid model directory" >&2; exit 1; }
   [[ -n "$SMULTIXCAN_COV_DIR" && -d "$SMULTIXCAN_COV_DIR" ]] || { echo "[ERROR] Set SMULTIXCAN_COV_DIR to valid covariance directory" >&2; exit 1; }
+  validate_gwas_header "$gwas_file"
 
   spred_out="${out_root}/01_spredixcan/${trait}"
   smulti_out="${out_root}/02_smultixcan/${trait}"

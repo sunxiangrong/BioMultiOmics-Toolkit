@@ -17,11 +17,12 @@
 | `02_export_seurat_group_mean.R` | 从 Seurat `.rds` 对象按分组导出平均表达矩阵与细胞数（兼容 Seurat v4/v5） | R, Seurat, data.table |
 | `03_cross_species_scrna_bridge.py` | 人–羊跨物种单细胞/组织伪批量表达桥接与 Spearman 相关性热图（含 log1p 值域防御） | Python, Scanpy, pandas |
 
-### 3. [`03_gwas_and_meta/`](03_gwas_and_meta/) — 群体 GWAS 与出图
+### 3. [`03_gwas_and_meta/`](03_gwas_and_meta/) — 群体 GWAS、Meta-GWAS 与候选区间
 | 文件 | 功能 | 核心工具 |
 | :--- | :--- | :--- |
 | `01_gcta_fastgwa_parallel_driver.sh` | 带 CPU 负载与可用内存门控的并行 GCTA fastGWA 驱动模板（支持羊 26 / 牛 29 对常染色体） | GCTA64, flock |
-| `02_gwas_manhattan_qq_cmplot.R` | 全基因组曼哈顿图、QQ 图与 $\lambda_{GC}$ 批量计算（严格拦截 `P = 0`） | R, data.table, CMplot |
+| `02_gwas_manhattan_qq_cmplot.R` | 全基因组曼哈顿图、QQ 图与 $\lambda_{GC}$ 计算（同时兼容分染色体 GCTA 与单文件 METAL `MarkerName`/`P-value`，支持 `5e-8` / `1e-5` / `bonf`） | R, data.table, CMplot |
+| `03_gcta_mlma_metal_cojo_pipeline.sh` | 多批次 GCTA `--mlma` → METAL 逆方差荟萃（`SCHEME STDERR` + 异质性检验）→ GCTA `--cojo-slct` ±1 Mb 独立位点归并三合一流水线 | GCTA64, METAL, Python |
 
 ### 4. [`04_post_gwas_methods/`](04_post_gwas_methods/) — Post-GWAS 核心统计方法
 | 文件 | 功能 | 核心工具 |

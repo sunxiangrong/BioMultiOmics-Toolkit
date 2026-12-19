@@ -1,20 +1,22 @@
 #!/usr/bin/env Rscript
 # ==============================================================================
 # 【脚本名称】02_gwas_manhattan_qq_cmplot.R
-# 【功能定位】GWAS 全基因组结果批量绘制曼哈顿图（Manhattan）与 QQ 图，并计算基因组膨胀系数 λGC
-# 【原始来源】整理自 <project:ucd-attila>/analysis/plot_hf_gcta_cmplot.R
+# 【功能定位】GWAS / Meta-GWAS 全基因组结果绘制曼哈顿图与 QQ 图，并计算基因组膨胀系数 λGC
+# 【原始来源】整合自奶牛分染色体 fastGWA 绘图脚本与西农绵羊 METAL Meta-GWAS CMplot CLI
 #
-# 【关键参数（命令行传入）】
-#   1. gwas_dir     : 分染色体 GWAS 结果目录（包含 chr1..chrN 文件）
-#   2. file_pattern : 文件名模板（含 %d 占位符，例如 "chr%d_fastGWA.fastGWA"）
-#   3. n_chr        : 常染色体数量（绵羊 26 / 牛或山羊 29 / 人 22）
-#   4. out_dir      : 输出目录（生成 Manhattan PNG、QQ PNG 与 λGC 汇总 TSV）
-#   5. prefix       : 输出文件前缀与图题标签
+# 【两种兼容调用模式】
+#   模式 A（分染色体目录）：
+#     02_gwas_manhattan_qq_cmplot.R <gwas_dir> <file_pattern_with_%d> <n_chr> <out_dir> <prefix> [thr1=5e-8] [thr2=bonf]
+#   模式 B（单一合并表 / METAL .tbl，将第 2 参数设为 SINGLE）：
+#     02_gwas_manhattan_qq_cmplot.R <single_gwas_or_metal_file> SINGLE <n_chr> <out_dir> <prefix> [thr1=5e-8] [thr2=1e-5]
+#
+# 【自动表头识别】
+#   - 标准 GCTA/PLINK 格式：支持 CHR/Chr + SNP + POS/bp/BP + P/p/pvalue
+#   - METAL Meta-GWAS 格式：支持 MarkerName（自动从 chr_pos / chr:pos / chr_pos_ref_alt 解析染色体与物理位置）+ P-value/P.value
 #
 # 【注意事项 / 踩坑提示】
-#   1. 严格拦截 P = 0：若 GWAS 结果中出现精确 P = 0，脚本直接报错中止，防止 -log10(0)=Inf 静默破坏图像。
-#   2. 双显著阈值线：默认同时绘制全基因组显著线（5e-8）与 Bonferroni 校正线（0.05 / 有效 SNP 数）。
-#   3. 内存友好读取：使用 data.table::fread(select=...) 仅加载 CHR/SNP/POS/P 四列，避免千万级 SNP 爆内存。
+#   1. 严格拦截 P = 0：若出现精确 P = 0 直接报错中止，防止 -log10(0)=Inf 静默破坏图像。
+#   2. 显著阈值可配置：thr1 默认 5e-8；thr2 支持传 "bonf"（0.05 / M）或具体数值（如西农 Meta 常用 1e-5）。
 # ==============================================================================
 
 suppressPackageStartupMessages({
@@ -23,58 +25,109 @@ suppressPackageStartupMessages({
 })
 
 args <- commandArgs(trailingOnly = TRUE)
-if (length(args) != 5L) {
-  stop("Usage: 02_gwas_manhattan_qq_cmplot.R <gwas_dir> <file_pattern> <n_chr> <out_dir> <prefix>")
+if (length(args) < 5L || length(args) > 7L) {
+  stop(paste(
+    "Usage:",
+    "  Per-chr : 02_gwas_manhattan_qq_cmplot.R <gwas_dir> <pattern_%d> <n_chr> <out_dir> <prefix> [thr1=5e-8] [thr2=bonf]",
+    "  Single  : 02_gwas_manhattan_qq_cmplot.R <gwas_file> SINGLE <n_chr> <out_dir> <prefix> [thr1=5e-8] [thr2=1e-5]",
+    sep = "\n"
+  ))
 }
 
-gwas_dir     <- normalizePath(args[[1]], mustWork = TRUE)
+input_target <- normalizePath(args[[1]], mustWork = TRUE)
 file_pattern <- args[[2]]
 n_chr        <- as.integer(args[[3]])
 out_dir      <- args[[4]]
 prefix       <- args[[5]]
+thr1_raw     <- if (length(args) >= 6L) args[[6]] else "5e-8"
+thr2_raw     <- if (length(args) == 7L) args[[7]] else if (identical(file_pattern, "SINGLE")) "1e-5" else "bonf"
 
 if (!is.finite(n_chr) || n_chr < 1L) stop("Invalid n_chr: ", args[[3]])
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
-setwd(out_dir)
+out_dir <- normalizePath(out_dir, mustWork = TRUE)
 
-# Validate all chromosome files exist and are non-empty before loading
-files <- file.path(gwas_dir, sprintf(file_pattern, seq_len(n_chr)))
-missing_files <- files[!file.exists(files) | file.info(files)$size == 0]
-if (length(missing_files) > 0L) {
-  stop("Missing or empty chromosome files: ", paste(basename(missing_files), collapse = ", "))
+read_and_standardize <- function(fpath, max_chr) {
+  hdr <- names(fread(fpath, nrows = 0, showProgress = FALSE))
+  pick_col <- function(cands) {
+    hit <- intersect(cands, hdr)
+    if (length(hit) > 0L) hit[[1]] else NA_character_
+  }
+  snp_c <- pick_col(c("SNP", "MarkerName", "variant_id", "ID"))
+  p_c   <- pick_col(c("P", "p", "P-value", "P.value", "pvalue", "PVAL"))
+  chr_c <- pick_col(c("CHR", "Chr", "chrom", "Chromosome"))
+  pos_c <- pick_col(c("POS", "bp", "BP", "Position", "pos"))
+
+  if (is.na(snp_c) || is.na(p_c)) {
+    stop("Cannot locate SNP/MarkerName or P-value column in: ", fpath)
+  }
+  sel <- unique(na.omit(c(chr_c, snp_c, pos_c, p_c)))
+  d <- fread(fpath, select = sel, showProgress = FALSE)
+  setnames(d, snp_c, "SNP")
+  setnames(d, p_c, "P")
+
+  if (!is.na(chr_c) && !is.na(pos_c)) {
+    setnames(d, chr_c, "CHR")
+    setnames(d, pos_c, "POS")
+    d[, CHR := as.integer(gsub("^chr", "", as.character(CHR), ignore.case = TRUE))]
+    d[, POS := as.numeric(POS)]
+  } else {
+    # Parse chr_pos, chr:pos, or chr_pos_ref_alt from MarkerName
+    clean_id <- sub("^(chr|CHR)", "", as.character(d$SNP))
+    parts <- tstrsplit(clean_id, "[:_]", keep = c(1L, 2L))
+    d[, CHR := suppressWarnings(as.integer(parts[[1]]))]
+    d[, POS := suppressWarnings(as.numeric(parts[[2]]))]
+  }
+  d[, P := suppressWarnings(as.numeric(P))]
+  d <- d[!is.na(CHR) & CHR >= 1L & CHR <= max_chr & is.finite(POS) & POS > 0 & is.finite(P) & P >= 0 & P <= 1]
+  d[, .(CHR, SNP, POS, P)]
 }
 
-# Read only required columns per chromosome to keep peak RAM low
-chunks <- vector("list", n_chr)
-zero_p_count <- 0L
-for (chr in seq_len(n_chr)) {
-  d <- fread(files[[chr]], select = c("CHR", "SNP", "POS", "P"), showProgress = FALSE)
-  d[, `:=`(CHR = as.integer(CHR), POS = as.numeric(POS), P = as.numeric(P))]
-  d <- d[CHR == chr & is.finite(POS) & is.finite(P) & P >= 0 & P <= 1]
-  zero_p_count <- zero_p_count + sum(d$P == 0)
-  chunks[[chr]] <- d
+if (identical(file_pattern, "SINGLE")) {
+  dt <- read_and_standardize(input_target, n_chr)
+} else {
+  files <- file.path(input_target, sprintf(file_pattern, seq_len(n_chr)))
+  missing_files <- files[!file.exists(files) | file.info(files)$size == 0]
+  if (length(missing_files) > 0L) {
+    stop("Missing or empty chromosome files: ", paste(basename(missing_files), collapse = ", "))
+  }
+  chunks <- lapply(seq_len(n_chr), function(chr) {
+    sub <- read_and_standardize(files[[chr]], n_chr)
+    sub[CHR == chr]
+  })
+  dt <- rbindlist(chunks, use.names = TRUE)
 }
 
-dt <- rbindlist(chunks, use.names = TRUE)
 if (!nrow(dt)) stop("No valid SNP rows retained after QC filtering.")
+zero_p_count <- sum(dt$P == 0)
 if (zero_p_count > 0L) {
   stop("Detected ", zero_p_count, " SNPs with exact P = 0; inspect upstream GWAS output before plotting.")
 }
 
 setorder(dt, CHR, POS)
 
-# Compute genomic inflation factor (lambda_GC) and Bonferroni threshold
+# Compute genomic inflation factor (lambda_GC) and resolve thresholds
 lambda_gc <- median(qchisq(dt$P, df = 1, lower.tail = FALSE), na.rm = TRUE) /
   qchisq(0.5, df = 1, lower.tail = FALSE)
 bonf_thr <- 0.05 / nrow(dt)
-gws_thr  <- 5e-8
+
+resolve_thr <- function(val_str) {
+  if (tolower(val_str) == "bonf") return(bonf_thr)
+  v <- suppressWarnings(as.numeric(val_str))
+  if (!is.finite(v) || v <= 0 || v >= 1) stop("Invalid significance threshold: ", val_str)
+  v
+}
+thr1 <- resolve_thr(thr1_raw)
+thr2 <- resolve_thr(thr2_raw)
+
+old_wd <- getwd()
+on.exit(setwd(old_wd), add = TRUE)
+setwd(out_dir)
 
 pmap <- data.frame(SNP = dt$SNP, Chromosome = dt$CHR, Position = dt$POS, Pvalue = dt$P)
 
-# Render publication-style Manhattan plot
 CMplot(
   pmap, plot.type = "m", LOG10 = TRUE,
-  threshold = c(gws_thr, bonf_thr),
+  threshold = c(thr1, thr2),
   threshold.col = c("#C64545", "#4B5563"),
   threshold.lty = c(2, 3), threshold.lwd = c(1.2, 1.0),
   col = c("#4197D8", "#F8C120", "#413496", "#495226", "#D60B6F",
@@ -86,7 +139,6 @@ CMplot(
   file.output = TRUE, verbose = FALSE, width = 14, height = 6
 )
 
-# Render QQ plot with 95% confidence band and lambda_GC in title
 CMplot(
   pmap, plot.type = "q", LOG10 = TRUE, threshold = NULL,
   col = "#4197D8", pch = 19, cex = c(0.55, 0.8, 0.8),
@@ -96,15 +148,17 @@ CMplot(
   conf.int = TRUE
 )
 
-# Export QC summary table for downstream audit
 summary_dt <- data.table(
   prefix = prefix,
   n_chromosomes = n_chr,
   n_snps = nrow(dt),
   lambda_gc = round(lambda_gc, 4),
+  threshold_1 = thr1,
+  threshold_2 = thr2,
   bonferroni_threshold = bonf_thr,
-  n_gws_5e8 = sum(dt$P < gws_thr),
-  n_bonf = sum(dt$P < bonf_thr)
+  n_pass_thr1 = sum(dt$P < thr1),
+  n_pass_thr2 = sum(dt$P < thr2)
 )
 fwrite(summary_dt, file.path(out_dir, paste0(prefix, "_gwas_qc_summary.tsv")), sep = "\t")
-message(sprintf("[OK] %s: %d SNPs, lambdaGC=%.4f, GWS=%d", prefix, nrow(dt), lambda_gc, sum(dt$P < gws_thr)))
+message(sprintf("[OK] %s: %d SNPs, lambdaGC=%.4f, pass_thr1=%d, pass_thr2=%d",
+                prefix, nrow(dt), lambda_gc, sum(dt$P < thr1), sum(dt$P < thr2)))

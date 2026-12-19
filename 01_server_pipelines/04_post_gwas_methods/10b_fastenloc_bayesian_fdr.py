@@ -64,14 +64,20 @@ def parse_args() -> argparse.Namespace:
         default=0.50,
         help="Fixed GRCP threshold for secondary output (default: 0.50; must be in (0, 1])",
     )
+    parser.add_argument(
+        "--dedup-by",
+        choices=["gene", "none"],
+        default="gene",
+        help="How to handle repeated Gene entries across blocks/chromosomes: 'gene' keeps max GRCP per gene (default); 'none' retains every gene-block row",
+    )
     return parser.parse_args()
 
 
 def compute_genomewide_bayesian_fdr(df: pd.DataFrame, fdr_level: float) -> tuple[pd.DataFrame, float]:
-    """Compute local FDR and cumulative genome-wide Bayesian FDR."""
+    """Compute local FDR and cumulative genome-wide Bayesian FDR without exceeding fdr_level on ties."""
     out = df.copy()
     out["lfdr"] = 1.0 - out["GRCP"].astype(float)
-    out = out.sort_values(by="lfdr", ascending=True, kind="mergesort").reset_index(drop=True)
+    out = out.sort_values(by=["lfdr", "Gene"], ascending=[True, True], kind="mergesort").reset_index(drop=True)
     ranks = np.arange(1, len(out) + 1, dtype=float)
     out["bayesian_fdr"] = np.cumsum(out["lfdr"].to_numpy()) / ranks
     out["pass_bfdr"] = False
@@ -81,9 +87,9 @@ def compute_genomewide_bayesian_fdr(df: pd.DataFrame, fdr_level: float) -> tuple
         return out, float("nan")
 
     max_idx = int(valid_idx.max())
+    # Enforce exact rank prefix [0 .. max_idx] so cumulative BFDR never exceeds fdr_level even under boundary ties
+    out.loc[:max_idx, "pass_bfdr"] = True
     grcp_threshold = float(out.loc[max_idx, "GRCP"])
-    # Include ties at the boundary GRCP threshold
-    out["pass_bfdr"] = out["GRCP"] >= grcp_threshold
     return out, grcp_threshold
 
 
@@ -132,12 +138,17 @@ def main() -> int:
         return 1
 
     merged = pd.concat(frames, ignore_index=True)
-    # Keep the highest GRCP record if the same gene appears across overlapping blocks
-    merged = (
-        merged.sort_values("GRCP", ascending=False, kind="mergesort")
-        .drop_duplicates(subset=["Gene"], keep="first")
-        .reset_index(drop=True)
-    )
+    raw_rows = len(merged)
+    if args.dedup_by == "gene":
+        # Keep the max-GRCP record per gene when overlapping LD blocks emit repeated gene entries
+        merged = (
+            merged.sort_values(["GRCP", "SourceFile"], ascending=[False, True], kind="mergesort")
+            .drop_duplicates(subset=["Gene"], keep="first")
+            .reset_index(drop=True)
+        )
+        collapsed = raw_rows - len(merged)
+        if collapsed > 0:
+            print(f"[INFO] Collapsed {collapsed} duplicate Gene rows via max-GRCP (--dedup-by gene).")
 
     scored, grcp_bfdr_thr = compute_genomewide_bayesian_fdr(merged, args.fdr_level)
     sig_bfdr = scored.loc[scored["pass_bfdr"]].copy()

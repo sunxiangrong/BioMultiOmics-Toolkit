@@ -43,8 +43,14 @@ outprefix    <- args[[5]]
 pop1_label   <- if (length(args) >= 6L) args[[6]] else "Pop1"
 pop2_label   <- if (length(args) >= 7L) args[[7]] else "Pop2"
 max_L        <- if (length(args) == 8L) as.integer(args[[8]]) else 10L
+if (is.na(max_L) || max_L < 1L) stop("Invalid <max_L>: must be a positive integer.")
 
-for (f in c(sumfile1, sumfile2, paste0(plinkprefix1, ".bed"), paste0(plinkprefix2, ".bed"))) {
+req_files <- c(
+  sumfile1, sumfile2,
+  paste0(plinkprefix1, c(".bed", ".bim", ".fam")),
+  paste0(plinkprefix2, c(".bed", ".bim", ".fam"))
+)
+for (f in req_files) {
   if (!file.exists(f)) stop("Required input not found: ", f)
 }
 dir.create(dirname(outprefix), recursive = TRUE, showWarnings = FALSE)
@@ -58,10 +64,11 @@ for (nm in c("sumfile1", "sumfile2")) {
   df_chk <- if (nm == "sumfile1") sum1 else sum2
   miss <- setdiff(req_cols, names(df_chk))
   if (length(miss) > 0L) stop("Missing columns in ", nm, ": ", paste(miss, collapse = ", "))
+  if (anyDuplicated(df_chk$CHR_POS) > 0L) stop("Duplicate CHR_POS entries detected in ", nm)
 }
 
-sum1 <- sum1 %>% filter(MAF > maf_thr, MAF < 1 - maf_thr)
-sum2 <- sum2 %>% filter(MAF > maf_thr, MAF < 1 - maf_thr)
+sum1 <- sum1 %>% filter(is.finite(MAF), MAF > maf_thr, MAF < 1 - maf_thr, is.finite(BETA), is.finite(SE), SE > 0, is.finite(Z))
+sum2 <- sum2 %>% filter(is.finite(MAF), MAF > maf_thr, MAF < 1 - maf_thr, is.finite(BETA), is.finite(SE), SE > 0, is.finite(Z))
 
 # Intersect common SNPs and harmonize alleles of population 2 to population 1
 common_sum <- find_common_snps(sum1, sum2)
@@ -69,9 +76,11 @@ sum1_sub <- sum1 %>% filter(CHR_POS %in% common_sum) %>% arrange(match(CHR_POS, 
 sum2_sub <- sum2 %>% filter(CHR_POS %in% common_sum) %>% arrange(match(CHR_POS, common_sum))
 sum2_flip <- allele_flip(sum1_sub, sum2_sub)
 
-# 2. Harmonize with both PLINK reference panels
+# 2. Harmonize with both PLINK reference panels (checking uniqueness and allele compatibility)
 bim1 <- fread(paste0(plinkprefix1, ".bim")) %>% rename(CHR = V1, CHR_POS = V2, POS = V4, ALT = V5, REF = V6)
 bim2 <- fread(paste0(plinkprefix2, ".bim")) %>% rename(CHR = V1, CHR_POS = V2, POS = V4, ALT = V5, REF = V6)
+if (anyDuplicated(bim1$CHR_POS) > 0L) stop("Duplicate SNP IDs in ", plinkprefix1, ".bim")
+if (anyDuplicated(bim2$CHR_POS) > 0L) stop("Duplicate SNP IDs in ", plinkprefix2, ".bim")
 
 common_bim  <- find_common_snps(bim1, bim2)
 bim1_sub    <- bim1 %>% filter(CHR_POS %in% common_bim)
@@ -80,24 +89,68 @@ if (length(common_all) < 5L) stop("Too few shared SNPs across GWAS and both LD p
 
 sum1_used <- sum1_sub %>% filter(CHR_POS %in% common_all) %>% arrange(match(CHR_POS, common_all))
 sum2_used <- sum2_flip %>% filter(CHR_POS %in% common_all) %>% arrange(match(CHR_POS, common_all))
+bim1_used <- bim1 %>% filter(CHR_POS %in% common_all) %>% arrange(match(CHR_POS, common_all))
+bim2_used <- bim2 %>% filter(CHR_POS %in% common_all) %>% arrange(match(CHR_POS, common_all))
 
-# 3. Build per-population in-sample LD correlation matrices
-create_ld_matrix <- function(geno_prefix, snp_list) {
+# Compute allele phase signs (+1 same, -1 swapped, NA discordant) for PLINK A1(ALT)/A2(REF) vs sum1_used
+allele_phase_sign <- function(ref_gwas, alt_gwas, ref_bim, alt_bim) {
+  same <- (ref_gwas == ref_bim) & (alt_gwas == alt_bim)
+  swap <- (ref_gwas == alt_bim) & (alt_gwas == ref_bim)
+  ifelse(same, 1.0, ifelse(swap, -1.0, NA_real_))
+}
+
+sign1 <- allele_phase_sign(sum1_used$REF, sum1_used$ALT, bim1_used$REF, bim1_used$ALT)
+sign2 <- allele_phase_sign(sum1_used$REF, sum1_used$ALT, bim2_used$REF, bim2_used$ALT)
+keep_allele <- !is.na(sign1) & !is.na(sign2)
+if (sum(keep_allele) < 5L) stop("Too few allele-compatible SNPs across GWAS and BIM panels.")
+
+sum1_used  <- sum1_used[keep_allele, ]
+sum2_used  <- sum2_used[keep_allele, ]
+sign1      <- sign1[keep_allele]
+sign2      <- sign2[keep_allele]
+common_all <- sum1_used$CHR_POS
+
+# 3. Build per-population in-sample LD correlation matrices (population-scaled & allele-phased)
+load_imputed_genotypes <- function(geno_prefix, snp_list, phase_sign) {
   geno_data <- read.plink(paste0(geno_prefix, ".bed"), select.snps = snp_list)
   mat <- as(geno_data$genotypes, "numeric")
   mat <- mat[, match(snp_list, geno_data$map$snp.name), drop = FALSE]
-  mat <- apply(mat, 2, function(col) {
-    col[is.na(col)] <- mean(col, na.rm = TRUE)
-    col
-  })
-  ld <- cov2cor(crossprod(scale(mat)))
-  rownames(ld) <- snp_list
-  colnames(ld) <- snp_list
-  return(ld)
+  n_ind <- nrow(mat)
+  if (n_ind < 2L) stop("Insufficient individuals in PLINK panel: ", geno_prefix)
+  # Mean-impute missing genotypes per column while preserving matrix dimensions
+  for (j in seq_len(ncol(mat))) {
+    col_j <- mat[, j]
+    if (anyNA(col_j)) {
+      col_j[is.na(col_j)] <- mean(col_j, na.rm = TRUE)
+    }
+    mat[, j] <- col_j * phase_sign[j]
+  }
+  col_sds <- apply(mat, 2, sd)
+  list(mat = mat, polymorphic = is.finite(col_sds) & (col_sds > 0))
 }
 
-ld1 <- create_ld_matrix(plinkprefix1, common_all)
-ld2 <- create_ld_matrix(plinkprefix2, common_all)
+g1 <- load_imputed_genotypes(plinkprefix1, common_all, sign1)
+g2 <- load_imputed_genotypes(plinkprefix2, common_all, sign2)
+poly_mask <- g1$polymorphic & g2$polymorphic
+if (sum(poly_mask) < 5L) stop("Too few polymorphic SNPs in both LD panels: ", sum(poly_mask))
+
+sum1_used  <- sum1_used[poly_mask, ]
+sum2_used  <- sum2_used[poly_mask, ]
+common_all <- sum1_used$CHR_POS
+
+build_ld_from_mat <- function(mat_sub, snp_names) {
+  centered <- scale(mat_sub, center = TRUE, scale = FALSE)
+  pop_cov  <- crossprod(centered) / nrow(centered)
+  ld       <- cov2cor(pop_cov)
+  diag(ld) <- 1.0
+  if (!all(is.finite(ld))) stop("Non-finite entries encountered in LD correlation matrix.")
+  rownames(ld) <- snp_names
+  colnames(ld) <- snp_names
+  ld
+}
+
+ld1 <- build_ld_from_mat(g1$mat[, poly_mask, drop = FALSE], common_all)
+ld2 <- build_ld_from_mat(g2$mat[, poly_mask, drop = FALSE], common_all)
 
 # 4. Run MESuSiE core joint fine-mapping
 summ_list <- organize_gwas(
