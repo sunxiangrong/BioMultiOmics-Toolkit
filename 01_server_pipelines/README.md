@@ -33,3 +33,5 @@
 | `05_e5_circular_shift_permutation.py` | 全基因组 10,000 次循环平移置换检验（活性增强子/染色质状态富集 + BH-FDR） | Python, NumPy, statsmodels |
 | `06_ieqtl_dwls_and_omiga_driver.sh` | 细胞类型互作 ieQTL（DWLS 去卷积 → OmiGA 双精度交互 cis-QTL 驱动模板） | OmiGA, PLINK |
 | `07_scpagwas_cell_trait_mapping.py` | 单细胞 scPagwas 分层下采样预处理与细胞数审计模板（防百万级图谱 OOM） | Python, Scanpy, pandas |
+| `08_mashr_cross_tissue_sharing.R` | 多组织/多条件分子 QTL 效应共享与特异性估计（MashR：PCA + Extreme Deconvolution + 经典协方差） | R, mashr, data.table |
+| `09_mesusie_multi_ancestry_finemap.R` | 跨群体/双品种联合精细定位（MESuSiE：等位基因对齐、局部 LD 矩阵与高 PIP 可信集分类） | R, MESuSiE, snpStats, dplyr |
