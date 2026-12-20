@@ -3,7 +3,8 @@
 > **发表状态**：*Nature Genetics* 在审（并列第一作者、共同通讯作者；bioRxiv `10.64898/2026.08.22.746371`）。  
 > **数据规模**：43 种成年组织、516 份 CUT&Tag/ATAC/RNA 数据集；核心调控资产为 FAANG/SheepEpimap E5 活性增强子（`Oar_v4.0 / UCSC oviAri4`）及全染色质状态注释（`E1–E11`）。
 
-> **主图占位**：SheepEpimap 图谱概览图（bioRxiv 预印本 Fig. 1，43 组织 / 516 profiles 调控注释全景）将置于此处；现阶段见[预印本](https://doi.org/10.64898/2026.08.22.746371)。*Overview figure (preprint Fig. 1) to be added here.*
+![SheepEpimap Fig. 1 graphical overview](../../assets/sheep_epimap_fig1.jpg)
+*Fig. 1（引自 CC-BY [bioRxiv 预印本](https://doi.org/10.64898/2026.08.22.746371)）：43 种成年组织 / 11 大器官系统（516 份 CUT&Tag、ATAC-seq 与 RNA-seq）、染色质状态、ChromBPNet 调控网络与跨物种遗传力富集全景。*
 
 本项目的富集与注释方法作为 multi-omics 方法的一部分统一维护（含 post-GWAS 分析）；上游数据处理见工具箱数据处理层 [`01_server_pipelines/`](../../01_server_pipelines/README.md)。
 

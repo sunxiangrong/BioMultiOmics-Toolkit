@@ -3,8 +3,8 @@
 > **发表状态**：*Nature Genetics* 2026 已正式发表（并列第一作者，PubMed `43004001`；bioRxiv `10.1101/2025.11.03.686346`）。  
 > **数据规模**：2,816 只绵羊、51 种组织、6,761 份 RNA-seq；整合 34 个复杂性状、11 个品种/群体（GWAS 样本量中位数 2,131）。
 
-![SheepGTEx trait annotation: GWAS / bulk molQTL / ieQTL joint regional association](../../assets/toolkit_showcase.png)
-*主图说明：文章 Fig. 1 图形摘要见[已发表文章 / bioRxiv 预印本](https://doi.org/10.1101/2025.11.03.686346)；上图 (a) 为本工具箱的共定位三轨联合区域关联图模板（GWAS / bulk molQTL / ieQTL，演示数据），即性状关联位点注释所用的可视化视图，(b)(c) 为匹配对照遗传力比较与单细胞性状富集模板。*
+![SheepGTEx Fig. 1 graphical overview](../../assets/sheepgtex_fig1.jpg)
+*Fig. 1（引自 CC-BY [bioRxiv 预印本](https://doi.org/10.1101/2025.11.03.686346)）：全球群体与 51 组织采样概览、7 类分子 QTL 模态以及 GWAS–molQTL 共定位/应用框架。*
 
 ## 贡献与定位
 
