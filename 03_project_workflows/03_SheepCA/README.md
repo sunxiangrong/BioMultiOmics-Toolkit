@@ -1,6 +1,6 @@
 # 03_SheepCA｜绵羊单细胞图谱、细胞类型互作 ieQTL 与跨物种疾病映射
 
-> **作者**：Zhang, X., Sun, X. (co-first, 2nd listed) et al.；已于 **VIBE 2026** 进行海报展示。  
+> **作者**：Zhang, X.\*, **Sun, X.\*** et al.；已于 **VIBE 2026** 进行海报展示。  
 > **数据规模**：146.6 万细胞/细胞核、42 种组织、129 种细胞类型；正式采用 **`12.relaxed_tpm_q001`** 口径（980 条显著 ieQTL、879 个唯一 ieGenes、949 个唯一 lead 变异、35 个有显著信号的组织–细胞类型对 / 覆盖 19 种组织）；15 个复杂/跨物种疾病性状映射。
 
 > **主图占位**：SheepCA 概览示意图（schematic forthcoming）将置于此处，涵盖单细胞图谱、细胞类型互作 ieQTL 与跨物种性状映射。*Overview schematic forthcoming.*
