@@ -1,24 +1,22 @@
 # 03_SheepCA｜绵羊单细胞图谱、细胞类型互作 ieQTL 与跨物种疾病映射
 
-> **项目状态**：在研待投稿；已于 **VIBE 2026** 国际会议进行海报展示（`<manuscript-archive>`）。  
-> **数据规模**：146.6 万细胞/细胞核、42 种组织、129 种细胞类型；980 条显著 ieQTL、879 个唯一 ieGenes、949 个唯一 lead 变异、35 个组织–细胞类型对；15 个跨物种疾病性状映射。
+> **项目状态**：在研待投稿；已于 **VIBE 2026** 国际会议进行海报展示。  
+> **数据规模**：146.6 万细胞/细胞核、42 种组织、129 种细胞类型；正式采用 **`12.relaxed_tpm_q001`** 口径（980 条显著 ieQTL、879 个唯一 ieGenes、949 个唯一 lead 变异、35 个有显著信号的组织–细胞类型对 / 覆盖 19 种组织）；15 个复杂/跨物种疾病性状映射。
 
-## 1. 三条核心分析主线（经 `02｜eQTL/ieQTL` Codex 与 `sheepca-genetics-public-code` 核验）
+## 1. 三条核心分析主线（已完成本地 + `xinong` + `ias` 三端核验）
 
 ### 主线 A：细胞类型互作 ieQTL（Fig. 5 及补充图）
-1. **DWLS 细胞比例去卷积**：基于 `solveDampenedWLS`，输入 36 组织 × 样本（6,405 样本行）。
-   - **待核冲突（已挂起 `xinong`）**：当前作图指向 `04.summary/12.relaxed_tpm_q001`，但远端 README 曾将 `strict` 标为正式、`relaxed` 标为 legacy，连 `xinong` 后必须首要核对 `interaction_to_iegene_6branches_overall.tsv`。
-2. **OmiGA 基因型 × 细胞比例交互模型**：
-   - **口径红线**：此为 bulk 去卷积交互 ieQTL，**不是** direct single-cell eQTL；本地 `Source_19` 缺少 gene-level OmiGA q/p 值，严禁用 nominal SNP p 值替代 gene-level q value。
-3. **Bulk eQTL–ieQTL 比较与共定位**：`Source_21` 收录 645 条同基因比较（`PPH4 ≥ 0.8` 占 138 条）；GWAS–ieQTL coloc 入口为 `scripts/gwas_ieqtl_coloc.R`（已通用化至 `01_server_pipelines/04_post_gwas_methods/01_colocalization_gwas_ieqtl.R`）。
-4. **权威作图目录**：`<project:sheepgtex-eqtl-ieqtl>/figure_assembly_assets/FINAL_iEQTL_supplementary/`（UpSet、相关性热图、检出率图）；Circos 推荐 `scripts/plot_gene_level_ieqtl_circos_system_symbols.R`（`v2/v3` 已淘汰）。
+1. **DWLS 细胞比例去卷积**：从单细胞 Seurat 图谱构建 MAST 特征矩阵，基于 `solveDampenedWLS` 对 36 组织 Bulk TPM 表达矩阵（6,405 样本行）估计细胞组分比例（对应模块：`06b_dwls_deconvolution_from_seurat.R`）。
+2. **OmiGA 基因型 × 细胞比例交互模型（正式定稿分支：`12.relaxed_tpm_q001`）**：
+   - 采用双精度 `--normalized-interaction --force-double-precision` 拟合 cis 交互效应（对应模块：`06_ieqtl_dwls_and_omiga_driver.sh`，同时保留 `strict` 分支作为敏感性对照）；
+   - **口径边界**：此为 bulk 去卷积交互 ieQTL，**不是** direct single-cell eQTL；基因层显著性取自 OmiGA 输出 `*.cis_qtl.iegene.txt.gz` 的 `pval_g2_acat` 与 `qval_g2`，不用单 SNP 名义 `pval_g2` 替代。
+3. **Bulk eQTL–ieQTL 与 GWAS–ieQTL 共定位**：645 条同基因 bulk–ieQTL 比较（`PPH4 ≥ 0.8` 占 138 条）；GWAS–ieQTL 共定位与三轨联合区域可视化分别对应 `01_colocalization_gwas_ieqtl.R` 与 `06_gwas_bulk_ieqtl_joint_locus_plot.ipynb`。
 
 ### 主线 B：绵羊复杂性状单细胞定位（Fig. 6）
-- 羊 GWAS → 谱系/组织/细胞定位（**scPagwas**）→ PCC 候选基因排序（`00_rank_candidate_contexts.py`）→ KEGG 通路与代表性虚拟扰动。
-- 本地权威图脚本见 `bio-scripts/FIGURE_LIBRARY/figure_manifest.tsv` 中 `SC-05`~`SC-07`；上游 scPagwas 主运行、KEGG 生成与虚拟敲除脚本挂起在 `xinong`。
+- 羊 Meta-GWAS COJO ±1 Mb 位点 → 单细胞分层下采样（`07_scpagwas_cell_trait_mapping.py`）→ **scPagwas** 谱系/组织/细胞定位 → 8 大细胞谱系分层 FDR 点图（`08_scrna_lineage_trait_fdr_dotplot.ipynb`）→ PCC 候选基因排序与 KEGG 通路分析。
 
 ### 主线 C：人类疾病跨物种单细胞映射（Fig. 8）
-- 人类疾病 GWAS → 500 kb 位点窗口（`00_prepare_500kb_gwas_loci.py`）→ Seurat 分组均值导出（`02_export_seurat_group_mean.R`）→ 人羊 1:1 直系同源表达桥接（`03_cross_species_scrna_bridge.py`）→ 银屑病 / 特应性皮炎 / 哮喘保守案例分析（`SC-08`~`SC-12`）。
+- 人类疾病 GWAS 500 kb 位点窗口 → Seurat 分组均值导出（`02_export_seurat_group_mean.R`）→ 人–羊 1:1 直系同源表达桥接（`03_cross_species_scrna_bridge.py` + `03_cross_species_scrna_expression_bridge.ipynb`）→ 银屑病 / 特应性皮炎 / 哮喘跨物种细胞保守性验证。
 
-## 2. 公开代码候选包
-- 已整理独立发布候选仓：`https://github.com/sunxiangrong/SheepCellAtlas/`（30 个步骤中 14 项已纳入、4 项已适配，其余上游挂起于 `PENDING_SERVER_AUDIT.md`）。
+## 2. 公开专仓互链
+- 独立专仓：`https://github.com/sunxiangrong/SheepCellAtlas/`

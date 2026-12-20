@@ -32,9 +32,10 @@
 | `03_enhancer_matched_background_enrichment.py` | 活性增强子（E5）AF + TSS 距离匹配背景置换富集（流式读取 + Wilson 95% CI） | Python, pandas, NumPy |
 | `04_ldak_sumher_matched_heritability.sh` + `04b_match_qtl_background_snps.py` | LDAK 6.1 `--sum-hers` 目标 QTL SNP vs MAF/LD 匹配对照遗传力比较 | LDAK 6.1, Python |
 | `05_e5_circular_shift_permutation.py` | 全基因组 10,000 次循环平移置换检验（活性增强子/染色质状态富集 + BH-FDR） | Python, NumPy, statsmodels |
-| `06_ieqtl_dwls_and_omiga_driver.sh` | 细胞类型互作 ieQTL（DWLS 去卷积 → OmiGA 双精度交互 cis-QTL 驱动模板） | OmiGA, PLINK |
+| `06_ieqtl_dwls_and_omiga_driver.sh` + `06b_dwls_deconvolution_from_seurat.R` | 细胞类型互作 ieQTL 全链（Seurat v4/v5 → MAST 特征矩阵 → DWLS `solveDampenedWLS` 去卷积 → OmiGA 双精度交互 cis-QTL） | R, Seurat, DWLS, OmiGA |
 | `07_scpagwas_cell_trait_mapping.py` | 单细胞 scPagwas 分层下采样预处理与细胞数审计模板（防百万级图谱 OOM） | Python, Scanpy, pandas |
 | `08_mashr_cross_tissue_sharing.R` | 多组织/多条件分子 QTL 效应共享与特异性估计（MashR：PCA + Extreme Deconvolution + 经典协方差） | R, mashr, data.table |
 | `09_mesusie_multi_ancestry_finemap.R` | 跨群体/双品种联合精细定位（MESuSiE：等位基因对齐、局部 LD 矩阵与高 PIP 可信集分类） | R, MESuSiE, snpStats, dplyr |
 | `10_fastenloc_finemap_coloc.sh` + `10b_fastenloc_bayesian_fdr.py` | fastENLOC 精细定位整合共定位（`susie2enloc` + `-go`/`-gwas` 批量运行 + 全基因组 Bayesian FDR / GRCP 双口径汇总） | fastENLOC, Python, pandas |
 | `11_twas_spredixcan_smultixcan.sh` | 多组织/多分子表型 TWAS 批量驱动（S-PrediXcan 单组织 + S-MultiXcan 跨组织联合检验，含 `--keep_non_rsid`） | MetaXcan, Python |
+| `12_official_sldsc_baseline_pipeline.sh` + `12b_build_and_summarize_sldsc.py` | **官方 Bulik LDSC 分层遗传力富集**（0-based BED → 1-based BIM 无偏移 `.annot.gz` 构建、`--l2` 1 cM LD Score、联合 `baselineLD v2.2` `--h2` + Enrichment/τ* BH-FDR 汇总） | 官方 LDSC, Python, SciPy |
