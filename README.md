@@ -10,10 +10,9 @@ A reusable toolkit for **animal genomics, transcriptomics / single-cell,
 GWAS and multi-omics trait interpretation** by Xiangrong Sun (CAAS &
 University College Dublin joint PhD candidate, expected Sep 2028). It
 consolidates the analysis code behind three sheep regulatory-atlas projects —
-**SheepGTEx** (multi-tissue molQTL; co-first author), **SheepEpimap**
-(multi-tissue epigenomic annotation; co-first and co-corresponding author)
-and **SheepCA** (single-cell atlas; Zhang, X., Sun, X. (co-first, 2nd listed)
-et al.) — and has been validated for cross-species transfer in cattle
+**SheepGTEx** (multi-tissue molQTL), **SheepEpimap**
+(multi-tissue epigenomic annotation)
+and **SheepCA** (single-cell atlas; Zhang, X.\*, **Sun, X.\***, et al.) — and has been validated for cross-species transfer in cattle
 (bovine tuberculosis, bTB) and goat cohorts.
 
 The repository follows the three parts of the research programme:
@@ -44,7 +43,7 @@ The repository follows the three parts of the research programme:
 ## Project entry points
 
 - **[SheepGTEx](03_project_workflows/01_SheepGTEx/README.md)** — multi-tissue
-  molQTL atlas (*Nature Genetics*, 2026, published; co-first author). My
+  molQTL atlas (*Nature Genetics*, 2026, published). My
   contribution centred on annotating GWAS loci for the 34 complex traits
   with molecular-QTL evidence and on GWAS–molQTL integration
   (colocalisation and TWAS-based prioritisation); the TWAS module is
@@ -54,11 +53,11 @@ The repository follows the three parts of the research programme:
   annotation.
 - **[SheepEpimap](03_project_workflows/02_SheepEpimap/README.md)** —
   multi-tissue epigenomic atlas ([bioRxiv preprint](https://doi.org/10.64898/2026.08.22.746371),
-  under review at *Nature Genetics*; co-first and co-corresponding author):
+  under review at *Nature Genetics*):
   43 tissues, 516 epigenomic profiles, enhancer permutation enrichment and
   cross-species partitioned heritability (`S-LDSC`).
 - **[SheepCA](03_project_workflows/03_SheepCA/README.md)** — single-cell
-  atlas (manuscript in preparation; co-first, 2nd listed; VIBE 2026 poster);
+  atlas (manuscript in preparation; VIBE 2026 poster);
   public code is in [`SheepCellAtlas`](https://github.com/sunxiangrong/SheepCellAtlas).
 
 ![Toolkit Representative Plots](assets/toolkit_showcase.png)
