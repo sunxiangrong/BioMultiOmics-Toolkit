@@ -53,14 +53,14 @@ The repository follows the three parts of the research programme:
   annotation.
 - **[SheepEpimap](03_project_workflows/02_SheepEpimap/README.md)** —
   multi-tissue epigenomic atlas ([bioRxiv preprint](https://doi.org/10.64898/2026.08.22.746371),
-  under review at *Nature Genetics*; **X. Sun\*†**, co-first author and co-corresponding author):
+  under review at *Nature Genetics*; **X. Sun\***, co-first author):
   43 tissues, 516 epigenomic profiles, enhancer permutation enrichment and
   cross-species partitioned heritability (`S-LDSC`).
 - **[SheepCA](03_project_workflows/03_SheepCA/README.md)** — single-cell
   atlas (manuscript in preparation; VIBE 2026 poster; X. Zhang\*, **X. Sun\***, second co-first author);
   public code is in [`SheepCellAtlas`](https://github.com/sunxiangrong/SheepCellAtlas).
 
-*\* Equal contribution (co-first authors) · † Corresponding author (co-corresponding author where marked).*
+*\* Equal contribution (co-first authors).*
 
 ![Toolkit Representative Plots](assets/toolkit_showcase.png)
 *Representative plotting templates (generated in one click from built-in `DEMO_MODE=True` simulated data): **(a)** three-track joint regional association plot across GWAS, bulk molQTL and cell-interaction ieQTL; **(b)** paired heritability differences ($\Delta h^2$) for 7 molQTL modalities vs matched controls; **(c)** `scPagwas` complex-trait enrichment across 8 cell lineages.*

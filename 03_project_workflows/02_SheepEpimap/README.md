@@ -1,6 +1,6 @@
 # 02_SheepEpimap｜绵羊多组织表观调控注释与跨物种遗传力富集
 
-> **发表状态**：*Nature Genetics* 在审（并列第一作者、共同通讯作者；bioRxiv `10.64898/2026.08.22.746371`）。  
+> **发表状态**：*Nature Genetics* 在审（并列第一作者；bioRxiv `10.64898/2026.08.22.746371`）。  
 > **数据规模**：43 种成年组织、516 份 CUT&Tag/ATAC/RNA 数据集；核心调控资产为 FAANG/SheepEpimap E5 活性增强子（`Oar_v4.0 / UCSC oviAri4`）及全染色质状态注释（`E1–E11`）。
 
 ![SheepEpimap Fig. 1 graphical overview](../../assets/sheep_epimap_fig1.jpg)
