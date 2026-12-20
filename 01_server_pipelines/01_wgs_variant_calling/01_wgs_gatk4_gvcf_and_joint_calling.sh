@@ -2,7 +2,7 @@
 # ==============================================================================
 # 【脚本名称】01_wgs_gatk4_gvcf_and_joint_calling.sh
 # 【功能定位】服务器端全基因组重测序（WGS）单样本预处理、gVCF 变异检测与队列联合分型标准模板
-# 【原始来源】整理自 <project:ias-wgs>/scripts/ 及 bio-scripts/PIPELINES/wgs-snakemake-20240109/
+# 【原始来源】整理自项目分析脚本，已参数化并去除私有路径
 #
 # 【关键参数（全部通过环境变量或命令行覆盖，严禁硬编码服务器路径）】
 #   REF_FASTA     : 参考基因组 FASTA（如山羊 ARS1 / 绵羊 Oar_rambouillet_v1.0 / 牛 ARS-UCD1.2，需提前建立 .fai/.dict/bwa 索引）

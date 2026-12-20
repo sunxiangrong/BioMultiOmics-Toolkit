@@ -2,7 +2,7 @@
 # ==============================================================================
 # 【脚本名称】02_imputation_glimpse2_and_beagle.sh
 # 【功能定位】服务器端基因型填充标准入口（支持 GLIMPSE2 低深度分块填充 与 Beagle 目标 VCF 标准化+填充）
-# 【原始来源】整理自 <project:ias-wgs>/scripts/imputation/{glimpse2,beagle}/
+# 【原始来源】整理自项目分析脚本，已参数化并去除私有路径
 #
 # 【关键参数】
 #   MODE          : glimpse2_split | beagle_norm_impute

@@ -2,7 +2,7 @@
 # ==============================================================================
 # 【脚本名称】01_gcta_fastgwa_parallel_driver.sh
 # 【功能定位】服务器端资源门控（CPU 负载 + 可用内存保护）并行 GCTA fastGWA 混合线性模型 GWAS 驱动模板
-# 【原始来源】整理自 <project:ucd-attila>/analysis/run_hf_gcta_parallel.sh
+# 【原始来源】整理自项目分析脚本，已参数化并去除私有路径
 #
 # 【关键参数（通过环境变量配置，适配羊/牛/人不同物种）】
 #   WORK_ROOT         : 本次 GWAS 工作根目录（包含 inputs/ 与 grm/）

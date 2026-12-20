@@ -2,7 +2,7 @@
 # ==============================================================================
 # 【脚本名称】01_colocalization_gwas_ieqtl.R
 # 【功能定位】GWAS 汇总统计与细胞类型互作 ieQTL（或 bulk eQTL）的分染色体贝叶斯共定位（coloc.abf）
-# 【原始来源】整理自 <project:sheepgtex-eqtl-ieqtl>/scripts/gwas_ieqtl_coloc.R
+# 【原始来源】整理自项目分析脚本，已参数化并去除私有路径
 #
 # 【关键参数（命令行传入）】
 #   1. gwas_base_dir   : 按性状分子目录的 GWAS 根目录（每个性状下包含 chr1.tsv .. chrN.tsv）

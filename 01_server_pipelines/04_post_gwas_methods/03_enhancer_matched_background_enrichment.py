@@ -3,7 +3,7 @@
 ================================================================================
 【脚本名称】03_enhancer_matched_background_enrichment.py
 【功能定位】候选 QTL/ieQTL Lead SNP 在活性增强子（如 SheepEpimap E5）中的匹配背景置换富集检验
-【原始来源】整理自 <project:sheepgtex-eqtl-ieqtl>/scripts/ieqtl_pph_e5_matched_background.py
+【原始来源】整理自项目分析脚本，已参数化并去除私有路径
 
 【关键参数（命令行传入）】
   --leads        : 候选 lead SNP 清单 TSV（必需列：tissue, cell_type, phenotype2, variant_id, chrom, pos）

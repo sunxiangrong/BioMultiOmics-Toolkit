@@ -6,8 +6,8 @@ authors:
     email: "xiangrong.sun@ucdconnect.ie"
     affiliation: "Chinese Academy of Agricultural Sciences (CAAS) & University College Dublin (UCD)"
 title: "BioMultiOmics-Toolkit: Reproducible Genomics, Single-Cell, GWAS & Post-GWAS Workflows"
-version: 1.0.0
-date-released: 2026-12-19
+version: 1.1.0
+date-released: 2026-12-20
 url: "https://github.com/sunxiangrong/BioMultiOmics-Toolkit"
 repository-code: "https://github.com/sunxiangrong/BioMultiOmics-Toolkit"
 license: MIT

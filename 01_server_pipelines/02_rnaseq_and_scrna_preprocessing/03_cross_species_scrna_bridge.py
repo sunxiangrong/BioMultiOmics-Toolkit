@@ -3,7 +3,7 @@
 ================================================================================
 【脚本名称】03_cross_species_scrna_bridge.py
 【功能定位】跨物种（如绵羊–人类）单细胞/组织伪批量表达桥接与相关性热图计算
-【原始来源】整理自 <project:scpagwas-xinong>/scripts/build_cross_species_celltype_correlation.py
+【原始来源】整理自项目分析脚本，已参数化并去除私有路径
 
 【关键参数】
   --sheep-pseudobulk : 绵羊分组平均表达 TSV（首列 gene，其余列为组织或细胞类型）

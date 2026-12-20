@@ -3,7 +3,7 @@
 ================================================================================
 【脚本名称】02_functional_enrichment_sldsc.py
 【功能定位】分层 LD Score 回归（S-LDSC）调控注释遗传力富集分析（支持自定义 FAANG/EpiMap BED 轨道）
-【原始来源】整理自 <project:ucd-attila>/analysis/ICBF_PostGWAS/regulatory_emagma_2026-11-27/snp_enrichment_abc_2026-11-28/scripts/sldsc.py
+【原始来源】整理自项目分析脚本，已参数化并去除私有路径
 
 【关键参数（命令行传入）】
   --mode       : prepare（构建位掩码与抽样锚点）| fit（基于预计算 LD score 拟合加权回归与块刀切法检验）

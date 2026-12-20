@@ -2,7 +2,6 @@
 
 > **发表状态**：*Nature Genetics* 2026 已正式发表（并列第一作者，PubMed `43004001`；bioRxiv `10.1101/2025.11.03.686346`）。  
 > **数据规模**：2,816 只绵羊、51 种组织、6,761 份 RNA-seq；整合 34 个复杂性状、11 个品种/群体（GWAS 样本量中位数 2,131）。  
-> **协同核验**：已完成 `12｜SheepGTEx` 本地 + `xinong` 双轮只读核验。
 
 ## 1. 完整分析链与公开工具箱映射
 
@@ -12,5 +11,5 @@
 | 2 | TensorQTL cis-molQTL & MashR | 7 类 molQTL：`eQTL / eeQTL / isoQTL / enQTL / sQTL / stQTL / 3'aQTL`（`enQTL` 为增强子表达 QTL，非 `caQTL`；`sig.txt.gz` 去重集 ≠ `*.indep.txt` 独立位点集）；跨组织效应共享采用 MashR（PCA + Extreme Deconvolution） | `01_server_pipelines/04_post_gwas_methods/08_mashr_cross_tissue_sharing.R` |
 | 3 | LDAK / SumHer 遗传力比较 | `--sum-hers --cutoff 0.01 --check-sums NO`；**研究中三套匹配对照方案均已实施并分别保留**：① **MAF-only**（显著 SNP 去重，MAF 保留 2 位小数同桶抽样，主分析核心参照）；② **MAF + LD score**（independent SNP，`MAF ±0.02` + `LD ±0.1 SD`，主分析联合参照）；③ **LD-only**（`LD ±0.1 SD`，3,680 成对结果与配对小提琴图）。**统计边界**：目标与对照子集分别拟合用于配对遗传力比较，不等同联合分区 S-LDSC | `01_server_pipelines/04_post_gwas_methods/04_ldak_sumher_matched_heritability.sh` + `04b_match_qtl_background_snps.py` + `07_ldak_matched_h2_violin_plot.ipynb` |
 | 4 | GWAS–molQTL 共定位 | R `coloc.abf`（COJO 独立位点 ±1 Mb 切片）+ `fastENLOC`（`susie2enloc` + `-go -s 0.1` + 全基因组 Bayesian FDR / GRCP 汇总；代表案例：垂体 *FXYD1* isoQTL 与多羔 `PPH4 = 0.95`） | `01_server_pipelines/04_post_gwas_methods/01_colocalization_gwas_ieqtl.R` + `10_fastenloc_finemap_coloc.sh` + `10b_fastenloc_bayesian_fdr.py` |
-| 5 | TWAS（S-PrediXcan / S-MultiXcan） | PredictDB elastic net 单组织 S-PrediXcan + 跨组织 S-MultiXcan（`--cutoff_condition_number 30`、`--keep_non_rsid`）；公开专仓：`github.com/sunxiangrong/sheep-twas` | `01_server_pipelines/04_post_gwas_methods/11_twas_spredixcan_smultixcan.sh` |
+| 5 | TWAS（S-PrediXcan / S-MultiXcan） | PredictDB elastic net 单组织 S-PrediXcan + 跨组织 S-MultiXcan（`--cutoff_condition_number 30`、`--keep_non_rsid`）；TWAS 汇总/比较/作图模块：[`twas/`](twas/README.md) | `01_server_pipelines/04_post_gwas_methods/11_twas_spredixcan_smultixcan.sh` |
 | 6 | 跨群体精细定位（SuSiE / MESuSiE） | 单群体 SuSiE 与双群体联合精细定位 MESuSiE（自动等位基因对齐、局部样本 LD 矩阵与高 PIP 可信集分类）；注：SheepGTEx 主线未运行 SMR/HEIDI | `01_server_pipelines/04_post_gwas_methods/09_mesusie_multi_ancestry_finemap.R` |

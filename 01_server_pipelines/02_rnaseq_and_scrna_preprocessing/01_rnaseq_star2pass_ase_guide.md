@@ -1,6 +1,6 @@
 # Bulk RNA-seq 预处理与 ASE 流程指南（Snakemake 模板）
 
-> **原始本地模板**：`<private-project:bio-scripts>/PIPELINES/rnaseq-snakemake-20240617/`  
+> **原始模板**：项目 Snakemake 流程，已参数化并去除私有路径。  
 > **适用场景**：大规模多组织 Bulk RNA-seq（如 SheepGTEx 级别队列）在 Linux HPC（SLURM / jsub）上的标准化端到端预处理。
 
 ## 模块化执行步骤（对应 `Rules/*.smk`）

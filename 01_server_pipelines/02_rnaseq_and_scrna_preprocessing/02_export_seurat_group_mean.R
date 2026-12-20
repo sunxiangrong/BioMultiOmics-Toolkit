@@ -2,7 +2,7 @@
 # ==============================================================================
 # 【脚本名称】02_export_seurat_group_mean.R
 # 【功能定位】从已注释的 Seurat 单细胞对象按指定分组列导出基因平均表达矩阵与细胞数元数据
-# 【原始来源】整理自 <project:bio-scripts>/sheepca-genetics-public-code/03_cross_species_disease_analysis/02_conserved_expression_and_enrichment/00_export_seurat_group_mean.R
+# 【原始来源】整理自项目分析脚本，已参数化并去除私有路径
 #
 # 【关键参数（命令行传入）】
 #   1. rds_file   : 已注释的 Seurat .rds 文件路径
