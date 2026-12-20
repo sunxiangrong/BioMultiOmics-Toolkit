@@ -12,7 +12,7 @@ University College Dublin joint PhD candidate, expected Sep 2028). It
 consolidates the analysis code behind three sheep regulatory-atlas projects —
 **SheepGTEx** (multi-tissue molQTL), **SheepEpimap**
 (multi-tissue epigenomic annotation)
-and **SheepCA** (single-cell atlas; Zhang, X.\*, **Sun, X.\***, et al.) — and has been validated for cross-species transfer in cattle
+and **SheepCA** (single-cell atlas; Zhang, X.\*, **Sun, X.\*** — second co-first author — et al.) — and has been validated for cross-species transfer in cattle
 (bovine tuberculosis, bTB) and goat cohorts.
 
 The repository follows the three parts of the research programme:
@@ -38,12 +38,12 @@ The repository follows the three parts of the research programme:
    [`03_project_workflows/01_SheepGTEx/twas/`](03_project_workflows/01_SheepGTEx/twas/README.md).
 3. **Multi-omics fusion modelling** — the longer-term direction the atlas and
    methods work builds towards: an end-to-end multi-omics deep-learning
-   fusion model with biological priors in latent space — in active development.
+   fusion model with biological priors in latent space — developing towards that end-to-end model.
 
 ## Project entry points
 
 - **[SheepGTEx](03_project_workflows/01_SheepGTEx/README.md)** — multi-tissue
-  molQTL atlas (*Nature Genetics*, 2026, published). My
+  molQTL atlas (*Nature Genetics*, 2026, published; **X. Sun\***, co-first author). My
   contribution centred on annotating GWAS loci for the 34 complex traits
   with molecular-QTL evidence and on GWAS–molQTL integration
   (colocalisation and TWAS-based prioritisation); the TWAS module is
@@ -53,12 +53,14 @@ The repository follows the three parts of the research programme:
   annotation.
 - **[SheepEpimap](03_project_workflows/02_SheepEpimap/README.md)** —
   multi-tissue epigenomic atlas ([bioRxiv preprint](https://doi.org/10.64898/2026.08.22.746371),
-  under review at *Nature Genetics*):
+  under review at *Nature Genetics*; **X. Sun\*†**, co-first author and co-corresponding author):
   43 tissues, 516 epigenomic profiles, enhancer permutation enrichment and
   cross-species partitioned heritability (`S-LDSC`).
 - **[SheepCA](03_project_workflows/03_SheepCA/README.md)** — single-cell
-  atlas (manuscript in preparation; VIBE 2026 poster);
+  atlas (manuscript in preparation; VIBE 2026 poster; X. Zhang\*, **X. Sun\***, second co-first author);
   public code is in [`SheepCellAtlas`](https://github.com/sunxiangrong/SheepCellAtlas).
+
+*\* Equal contribution (co-first authors) · † Corresponding author (co-corresponding author where marked).*
 
 ![Toolkit Representative Plots](assets/toolkit_showcase.png)
 *Representative plotting templates (generated in one click from built-in `DEMO_MODE=True` simulated data): **(a)** three-track joint regional association plot across GWAS, bulk molQTL and cell-interaction ieQTL; **(b)** paired heritability differences ($\Delta h^2$) for 7 molQTL modalities vs matched controls; **(c)** `scPagwas` complex-trait enrichment across 8 cell lineages.*
@@ -73,15 +75,17 @@ The repository follows the three parts of the research programme:
 (public SheepCA genetics code) · [`bio-plotting`](https://github.com/sunxiangrong/bio-plotting)
 (publication figure catalog & QA guide) · [Academic homepage](https://sunxiangrong.github.io)
 
-**Contact:** xiangrong.sun@ucdconnect.ie · sxr3339856719@gmail.com
+**Contact:** [xiangrong.sun@ucdconnect.ie](mailto:xiangrong.sun@ucdconnect.ie) · **GitHub:** [github.com/sunxiangrong](https://github.com/sunxiangrong)
 
 ---
 
-## 中文说明
+<details>
+<summary><strong>中文说明 (Chinese documentation)</strong> — click to expand</summary>
+
 
 > 一套面向人类阅读、GitHub 展示与跨端复用的**动物基因组学、转录组/单细胞、GWAS 与多组学性状解读工具集**。
 > 以**绵羊（Sheep）**多组织/单细胞图谱研究（`SheepGTEx` / `SheepEpimap` / `SheepCA`）为核心沉淀，并已在**奶牛（Cattle bTB）**与**山羊（Goat WGS）**队列验证跨物种可迁移性。
-> 三个部分：①调控图谱（SheepGTEx/SheepEpimap/SheepCA）代码固定为可复用工具；②multi-omics 方法维护与应用——post-GWAS 分析归入此部分，应用包括 2027 年 DEECA 澳洲羊 GWAS 解读；③multi-omics 深度学习融合模型（未来方向，in active development）。`01_server_pipelines/` 为数据处理层。
+> 三个部分：①调控图谱（SheepGTEx/SheepEpimap/SheepCA）代码固定为可复用工具；②multi-omics 方法维护与应用——post-GWAS 分析归入此部分，应用包括 2027 年 DEECA 澳洲羊 GWAS 解读；③multi-omics 深度学习融合模型（未来方向，developing towards an end-to-end model）。`01_server_pipelines/` 为数据处理层。
 
 ## 全链路分析架构
 
@@ -133,6 +137,8 @@ flowchart LR
    - 大文件读取采用列裁剪或分块流式读取（`chunksize` / `fread(select=...)`）；
    - 所有批量检验显式执行多重检验校正（BH-FDR / Bonferroni / 全基因组 Bayesian FDR），随机过程固定随机种子。
 
+</details>
+
 ---
 
 ## Related Public Repositories & Homepage
@@ -143,6 +149,6 @@ flowchart LR
 - **SheepGTEx project (incl. TWAS module)** — [`03_project_workflows/01_SheepGTEx/`](03_project_workflows/01_SheepGTEx/README.md): trait-locus annotation and GWAS–molQTL integration, including multi-tissue TWAS (`S-PrediXcan` / `S-MultiXcan`) summarisation, fair benchmarking and TWAS × coloc UpSet workflows (TWAS formerly the standalone `sheep-twas` repository, now merged into this project).
 - **GitHub profile** — [github.com/sunxiangrong](https://github.com/sunxiangrong)
 
-**Contact:** xiangrong.sun@ucdconnect.ie · sxr3339856719@gmail.com
+**Contact:** [xiangrong.sun@ucdconnect.ie](mailto:xiangrong.sun@ucdconnect.ie) · **GitHub:** [github.com/sunxiangrong](https://github.com/sunxiangrong)
 
 — Xiangrong
