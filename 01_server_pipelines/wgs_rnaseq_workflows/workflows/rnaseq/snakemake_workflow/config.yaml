@@ -1,0 +1,19 @@
+reffa: <CLUSTER_HOME>/genome/sheep/reference/sheep.fna
+gtf: <CLUSTER_HOME>/genome/sheep/reference/sheep.gtf
+staridx: <CLUSTER_HOME>/genome/sheep/reference/staridx
+salmonidx: <CLUSTER_HOME>/genome/sheep/reference/salmonidx/sheep.salmon
+#enhancerSAF: <CLUSTER_HOME>/genome/sheep/reference/enhancer.saf
+consExonGTF: <CLUSTER_HOME>/genome/sheep/reference/sheep.cons_exon.gtf
+intronGTF: <CLUSTER_HOME>/genome/sheep/reference/sheep.intron.gtf
+threeUTRBED: <CLUSTER_HOME>/genome/sheep/reference/sheep.3utr.bed
+dbsnp: <CLUSTER_HOME>/genome/sheep/refpanel/Sheep3518.maf0.01.vcf
+dbbinlist: <CLUSTER_HOME>/genome/sheep/refpanel/bins/5M_2M/bins.txt
+bindir: <CLUSTER_HOME>/genome/sheep/refpanel/bins/5M_2M
+samplelist: <CLUSTER_HOME>/00.sheep_goatGTEx/01.sheepGTEx/02.MP2/01.pipeline/sample.list
+Dapars2DIR: <CLUSTER_HOME>/software/DaPars2-master
+wasppy: <CLUSTER_HOME>/anaconda3/envs/WASP/bin/python
+waspDIR: <CLUSTER_HOME>/software/WASP
+leafcutterDIR: <CLUSTER_HOME>/software/leafcutter-master
+phaserDIR: <CLUSTER_HOME>/software/phaser
+blacklist: <CLUSTER_HOME>/genome/sheep/reference/mappability/chrAuto_75_2_0.5.bed
+genebed: <CLUSTER_HOME>/00.sheep_goatGTEx/01.sheepGTEx/01.MP1/02.stat/04.MP1/gene.bed #  gene location of bed format: chr\tstart\tend\tgene_id

@@ -1,0 +1,9 @@
+name: REDItools
+channels:
+  - bioconda
+  - conda-forge
+dependencies:
+  - python=2.7
+  - anaconda
+  - pysam=0.15.3
+  - fisher=0.1.4

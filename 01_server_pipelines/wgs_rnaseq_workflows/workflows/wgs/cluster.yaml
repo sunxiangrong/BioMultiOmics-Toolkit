@@ -1,0 +1,21 @@
+__default__:
+  partition: "low"
+  nodes: 1
+  cpus: "{threads}" 
+  memcpu: 2G
+  name: "{rule}.{wildcards}"
+  error: "Logs/{rule}.{wildcards}.log"
+  output: "Logs/{rule}.{wildcards}.log"
+  mail-type: FAIL,TIME_LIMIT
+  mail-user: <EMAIL>
+
+STAR2pass:
+  partition: "smp"
+  cpus: 4 
+  memcpu: 9G
+
+CombineGVCFs:
+  partition: "smp"
+  cpus: 8
+  memcpu: 9G
+

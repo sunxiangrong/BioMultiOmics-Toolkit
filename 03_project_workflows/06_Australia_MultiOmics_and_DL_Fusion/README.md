@@ -1,6 +1,6 @@
 # 06_Australia_MultiOmics_and_DL_Fusion｜澳洲跨群体绵羊多组学整合与前沿融合设计
 
-> **状态**：2027 年 DEECA（Victoria, Australia）访问研究计划——以澳洲绵羊 GWAS 为对象做 post-GWAS 多组学整合；多组学深度学习融合模型为后续方向（developing towards），尚在方法准备阶段。  
+> **状态**：2027 年 DEECA（Victoria, Australia）访问研究计划——以澳洲绵羊 GWAS 为对象做 post-GWAS 多组学整合；多组学深度学习融合模型为后续方向（in active development），尚在方法准备阶段。  
 
 ## 1. 端到端整合路线图
 

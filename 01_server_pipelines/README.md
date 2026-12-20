@@ -1,6 +1,6 @@
 # 01_server_pipelines｜服务器端数据处理与分析流程
 
-本目录收纳需要在 **Linux HPC 集群** 上运行的重计算数据处理与统计分析脚本，**按分析阶段与方法组织**（非按零散项目堆放）。
+本目录收纳需要在 **Linux HPC 集群** 上运行的重计算数据处理与统计分析脚本，**按分析阶段与方法组织**（非按零散项目堆放）。`01_`–`04_` 为 24 个精选脚本（`04b`/`06b`/`10b`/`12b` 为对应编号主脚本的配套脚本）；`wgs_rnaseq_workflows/` 为归档的 Snakemake 流程（见下 §5）。所有集群路径均以 `<HPC_ROOT>` / `<CLUSTER_HOME>` 占位，使用前替换为本地路径。
 
 ## 模块索引
 
@@ -39,3 +39,12 @@
 | `10_fastenloc_finemap_coloc.sh` + `10b_fastenloc_bayesian_fdr.py` | fastENLOC 精细定位整合共定位（`susie2enloc` + `-go`/`-gwas` 批量运行 + 全基因组 Bayesian FDR / GRCP 双口径汇总） | fastENLOC, Python, pandas |
 | `11_twas_spredixcan_smultixcan.sh` | 多组织/多分子表型 TWAS 批量驱动（S-PrediXcan 单组织 + S-MultiXcan 跨组织联合检验，含 `--keep_non_rsid`） | MetaXcan, Python |
 | `12_official_sldsc_baseline_pipeline.sh` + `12b_build_and_summarize_sldsc.py` | **官方 Bulik LDSC 分层遗传力富集**（0-based BED → 1-based BIM 无偏移 `.annot.gz` 构建、`--l2` 1 cM LD Score、联合 `baselineLD v2.2` `--h2` + Enrichment/τ* BH-FDR 汇总） | 官方 LDSC, Python, SciPy |
+
+### 5. [`wgs_rnaseq_workflows/`](wgs_rnaseq_workflows/SOURCE_README.md) — 归档 WGS / RNA-seq Snakemake 流程
+
+| 入口 | 功能 |
+| :--- | :--- |
+| [`wgs_rnaseq_workflows/SOURCE_README.md`](wgs_rnaseq_workflows/SOURCE_README.md) | 归档流程总览、数据处理规则与暂存说明（路径已参数化为 `<HPC_ROOT>`） |
+| [`wgs_rnaseq_workflows/workflows/wgs/`](wgs_rnaseq_workflows/workflows/wgs/README.md) | 山羊 WGS 重测序变异检测 Snakemake 流程（fastp → BWA → GATK4） |
+| [`wgs_rnaseq_workflows/workflows/rnaseq/`](wgs_rnaseq_workflows/workflows/rnaseq/README.md) | 绵羊 RNA-seq / ASE / 填充 Snakemake 流程（STAR 2-pass → WASP/ASE） |
+| [`wgs_rnaseq_workflows/manifests/`](wgs_rnaseq_workflows/manifests/README.md) | 样本清单格式说明（清单本体不随公开仓分发） |

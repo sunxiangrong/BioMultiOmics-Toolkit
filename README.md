@@ -6,44 +6,73 @@
 
 English | [中文说明](#中文说明)
 
-A reusable toolkit for **animal genomics, transcriptomics / single-cell, GWAS and post-GWAS multi-omics** by Xiangrong Sun (CAAS & University College
-Dublin joint PhD candidate, expected Sep 2028). It consolidates the analysis
-code behind three sheep regulatory-atlas projects — **SheepGTEx**
-(multi-tissue molQTL), **SheepEpimap** (multi-tissue epigenomic annotation)
+A reusable toolkit for **animal genomics, transcriptomics / single-cell,
+GWAS and multi-omics trait interpretation** by Xiangrong Sun (CAAS &
+University College Dublin joint PhD candidate, expected Sep 2028). It
+consolidates the analysis code behind three sheep regulatory-atlas projects —
+**SheepGTEx** (multi-tissue molQTL; co-first author), **SheepEpimap**
+(multi-tissue epigenomic annotation; co-first and co-corresponding author)
 and **SheepCA** (single-cell atlas; Zhang, X., Sun, X. (co-first, 2nd listed)
 et al.) — and has been validated for cross-species transfer in cattle
 (bovine tuberculosis, bTB) and goat cohorts.
 
-The repository follows the three threads of the research programme:
+The repository follows the three parts of the research programme:
 
-1. **Established atlas analyses** — fixed, reusable code and tools from
-   SheepGTEx / SheepCA / SheepEpimap: 24 HPC pipeline scripts (WGS variant
-   calling and imputation, RNA-seq/scRNA-seq preprocessing, GWAS/METAL/COJO,
-   and 12 post-GWAS method groups including coloc, fastENLOC, TWAS, MashR,
-   MESuSiE, LDAK/SumHer, S-LDSC and scPagwas), 12 Colab-ready notebooks
+1. **Regulatory atlases** — reusable code and tools from SheepGTEx /
+   SheepEpimap / SheepCA. The pipelines in `01_server_pipelines/` are the
+   **data-processing layer** (WGS variant calling and imputation,
+   RNA-seq/scRNA-seq preprocessing, GWAS/METAL/COJO) that produces the
+   analysis-ready inputs for the atlases and methods below.
+2. **Multi-omics methods and applications** — the maintained methods that
+   connect the atlases to complex traits: 12 method groups including
+   GWAS–molQTL colocalisation (coloc, fastENLOC), TWAS, MashR, MESuSiE,
+   LDAK/SumHer, S-LDSC and scPagwas, plus 12 Colab-ready notebooks
    (8 shared plotting templates + 4 analysis notebooks, all runnable with
-   `DEMO_MODE=True` on simulated data), and end-to-end project workflow maps.
-   The SheepGTEx TWAS summarisation/benchmarking module lives in
+   `DEMO_MODE=True` on simulated data) and end-to-end project workflow maps.
+   Post-GWAS analysis is maintained as part of this multi-omics methods
+   work; its applications include interpreting
+   Australian sheep GWAS with the sheep multi-omics resources during a Feb–May 2027
+   (~3 months) visiting research stay at Agriculture Victoria (DEECA), Australia (see
+   [`03_project_workflows/06_Australia_MultiOmics_and_DL_Fusion/`](03_project_workflows/06_Australia_MultiOmics_and_DL_Fusion/README.md)).
+   The SheepGTEx TWAS module, formerly the standalone `sheep-twas`
+   repository, is now part of the SheepGTEx project at
    [`03_project_workflows/01_SheepGTEx/twas/`](03_project_workflows/01_SheepGTEx/twas/README.md).
-2. **Post-GWAS integration** — applying the sheep multi-omics resources to
-   Australian sheep GWAS during a 2027 visiting research stay at DEECA
-   (Victoria, Australia); see
-   [`03_project_workflows/06_Australia_MultiOmics_and_DL_Fusion/`](03_project_workflows/06_Australia_MultiOmics_and_DL_Fusion/README.md).
 3. **Multi-omics fusion modelling** — the longer-term direction the atlas and
-   post-GWAS work builds towards: an end-to-end multi-omics deep-learning
-   fusion model with biological priors in latent space (developing towards).
+   methods work builds towards: an end-to-end multi-omics deep-learning
+   fusion model with biological priors in latent space — in active development.
+
+## Project entry points
+
+- **[SheepGTEx](03_project_workflows/01_SheepGTEx/README.md)** — multi-tissue
+  molQTL atlas (*Nature Genetics*, 2026, published; co-first author). My
+  contribution centred on annotating GWAS loci for the 34 complex traits
+  with molecular-QTL evidence and on GWAS–molQTL integration
+  (colocalisation and TWAS-based prioritisation); the TWAS module is
+  maintained within this project. The article's Fig. 1 graphical summary is
+  in the [published paper / preprint](https://doi.org/10.1101/2025.11.03.686346);
+  panel (a) of the showcase below is the colocalisation view used for trait
+  annotation.
+- **[SheepEpimap](03_project_workflows/02_SheepEpimap/README.md)** —
+  multi-tissue epigenomic atlas ([bioRxiv preprint](https://doi.org/10.64898/2026.08.22.746371),
+  under review at *Nature Genetics*; co-first and co-corresponding author):
+  43 tissues, 516 epigenomic profiles, enhancer permutation enrichment and
+  cross-species partitioned heritability (`S-LDSC`).
+- **[SheepCA](03_project_workflows/03_SheepCA/README.md)** — single-cell
+  atlas (manuscript in preparation; co-first, 2nd listed; VIBE 2026 poster);
+  public code is in [`SheepCellAtlas`](https://github.com/sunxiangrong/SheepCellAtlas).
 
 ![Toolkit Representative Plots](assets/toolkit_showcase.png)
 *Representative plotting templates (generated in one click from built-in `DEMO_MODE=True` simulated data): **(a)** three-track joint regional association plot across GWAS, bulk molQTL and cell-interaction ieQTL; **(b)** paired heritability differences ($\Delta h^2$) for 7 molQTL modalities vs matched controls; **(c)** `scPagwas` complex-trait enrichment across 8 cell lineages.*
 
 | Directory | Environment | Contents |
 | :--- | :--- | :--- |
-| **[`01_server_pipelines/`](01_server_pipelines/README.md)** | Linux HPC (SLURM / LSF / jsub) | 24 reusable pipeline scripts in Shell / R / Python |
+| **[`01_server_pipelines/`](01_server_pipelines/README.md)** | Linux HPC (SLURM / LSF / jsub) | **Data-processing layer**: 24 curated pipeline scripts (Shell / R / Python) for variant calling, RNA-seq/scRNA-seq preprocessing, GWAS/meta-analysis and the maintained multi-omics methods, plus the archived [`wgs_rnaseq_workflows/`](01_server_pipelines/wgs_rnaseq_workflows/SOURCE_README.md) Snakemake workflows |
 | **[`02_interactive_notebooks/`](02_interactive_notebooks/README.md)** | Google Colab / JupyterLab | 8 plotting templates + 4 analysis notebooks |
-| **[`03_project_workflows/`](03_project_workflows/README.md)** | Per project | SheepGTEx (incl. TWAS module) / SheepEpimap / SheepCA / SheepGWAS & Goat WGS / Cattle bTB / Australia post-GWAS & DL fusion |
+| **[`03_project_workflows/`](03_project_workflows/README.md)** | Per project | SheepGTEx (incl. TWAS module) / SheepEpimap / SheepCA / SheepGWAS & Goat WGS / Cattle bTB / Australia multi-omics application & DL fusion |
 
 **Related repositories:** [`SheepCellAtlas`](https://github.com/sunxiangrong/SheepCellAtlas)
-(public SheepCA genetics code) · [Academic homepage](https://sunxiangrong.github.io)
+(public SheepCA genetics code) · [`bio-plotting`](https://github.com/sunxiangrong/bio-plotting)
+(publication figure catalog & QA guide) · [Academic homepage](https://sunxiangrong.github.io)
 
 **Contact:** xiangrong.sun@ucdconnect.ie · sxr3339856719@gmail.com
 
@@ -51,9 +80,9 @@ The repository follows the three threads of the research programme:
 
 ## 中文说明
 
-> 一套面向人类阅读、GitHub 展示与跨端复用的**动物基因组学、转录组/单细胞、GWAS 与 Post-GWAS 多组学分析工具集**。
-> 以**绵羊（Sheep）**多组织/单细胞图谱研究（`SheepGTEx` / `SheepEpimap` / `SheepCA`）为核心主线沉淀，并已在**奶牛（Cattle bTB）**与**山羊（Goat WGS）**队列验证跨物种可迁移性。
-> 三条主线：①已有图谱分析固定为可复用代码与工具（SheepGTEx/SheepCA/SheepEpimap）；②post-GWAS 整合（2027 年 DEECA 澳洲访问研究）；③multi-omics 深度学习融合模型（未来方向，developing towards）。
+> 一套面向人类阅读、GitHub 展示与跨端复用的**动物基因组学、转录组/单细胞、GWAS 与多组学性状解读工具集**。
+> 以**绵羊（Sheep）**多组织/单细胞图谱研究（`SheepGTEx` / `SheepEpimap` / `SheepCA`）为核心沉淀，并已在**奶牛（Cattle bTB）**与**山羊（Goat WGS）**队列验证跨物种可迁移性。
+> 三个部分：①调控图谱（SheepGTEx/SheepEpimap/SheepCA）代码固定为可复用工具；②multi-omics 方法维护与应用——post-GWAS 分析归入此部分，应用包括 2027 年 DEECA 澳洲羊 GWAS 解读；③multi-omics 深度学习融合模型（未来方向，in active development）。`01_server_pipelines/` 为数据处理层。
 
 ## 全链路分析架构
 
@@ -62,7 +91,7 @@ flowchart LR
     S1["1. 基因组学 WGS<br/>fastp → BWA → GATK4 → GLIMPSE2/Beagle"]
     S2["2. 转录组 & 单细胞<br/>STAR 2-pass / ASE / Seurat / Scanpy"]
     S3["3. 群体结构与 Meta-GWAS<br/>PCA/QC → PLINK/GCTA/REGENIE/LDAK → METAL/COJO"]
-    S4["4. Post-GWAS 多组学融合<br/>coloc / fastENLOC / TWAS / MashR / MESuSiE / SuSiE / LDAK / E5 / scPagwas"]
+    S4["4. Multi-omics 方法与应用（含 post-GWAS）<br/>coloc / fastENLOC / TWAS / MashR / MESuSiE / SuSiE / LDAK / E5 / scPagwas"]
     S5["5. 交互分析与发表级出图<br/>12 套 Colab / Jupyter 通用作图与证据审计"]
     S1 --> S3
     S1 --> S4
@@ -79,7 +108,7 @@ flowchart LR
 
 | 目录 | 适用运行环境 | 核心定位 |
 | :--- | :--- | :--- |
-| **[`01_server_pipelines/`](01_server_pipelines/README.md)** | Linux HPC（SLURM / LSF / jsub） | 24 个跨项目通用脚本：变异检测、基因型填充、GWAS/METAL/COJO 与 12 组 Post-GWAS 统计方法（Shell / R / Python） |
+| **[`01_server_pipelines/`](01_server_pipelines/README.md)** | Linux HPC（SLURM / LSF / jsub） | **数据处理层**：24 个精选脚本，覆盖变异检测、基因型填充、RNA-seq/scRNA-seq 预处理、GWAS/METAL/COJO 及维护中的 12 组 multi-omics 方法（Shell / R / Python），另含归档的 [`wgs_rnaseq_workflows/`](01_server_pipelines/wgs_rnaseq_workflows/SOURCE_README.md) Snakemake 流程 |
 | **[`02_interactive_notebooks/`](02_interactive_notebooks/README.md)** | Google Colab / JupyterLab | 8 套跨项目通用发表级作图模板（文件名即图型）+ 4 套专题交互分析 Notebook（`.ipynb`，全部支持 `DEMO_MODE=True/False`） |
 | **[`03_project_workflows/`](03_project_workflows/README.md)** | 按具体课题组织 | **SheepGTEx / SheepEpimap / SheepCA / SheepGWAS & Goat WGS / Cattle bTB / Multi-Omics DL** 六大课题端到端流程与统计边界 |
 
@@ -107,12 +136,14 @@ flowchart LR
 
 ---
 
----
-
 ## Related Public Repositories & Homepage
 
 - **Academic Homepage** — [https://sunxiangrong.github.io](https://sunxiangrong.github.io)
 - **[`sunxiangrong/SheepCellAtlas`](https://github.com/sunxiangrong/SheepCellAtlas)** — Public analysis code for the Sheep Cell Atlas (`SheepCA`): cell-type interaction eQTLs (`ieQTL`), complex-trait cell mapping (`scPagwas`), and cross-species disease analysis.
-- **SheepGTEx TWAS module** — [`03_project_workflows/01_SheepGTEx/twas/`](03_project_workflows/01_SheepGTEx/twas/README.md): multi-tissue TWAS (`S-PrediXcan` / `S-MultiXcan`) summarisation, fair benchmarking and TWAS × coloc UpSet workflows (formerly the standalone `sheep-twas` repository).
+- **[`sunxiangrong/bio-plotting`](https://github.com/sunxiangrong/bio-plotting)** — Publication figure catalog (28 figure types), statistical QA checklists, and CLI search helper.
+- **SheepGTEx project (incl. TWAS module)** — [`03_project_workflows/01_SheepGTEx/`](03_project_workflows/01_SheepGTEx/README.md): trait-locus annotation and GWAS–molQTL integration, including multi-tissue TWAS (`S-PrediXcan` / `S-MultiXcan`) summarisation, fair benchmarking and TWAS × coloc UpSet workflows (TWAS formerly the standalone `sheep-twas` repository, now merged into this project).
+- **GitHub profile** — [github.com/sunxiangrong](https://github.com/sunxiangrong)
 
 **Contact:** xiangrong.sun@ucdconnect.ie · sxr3339856719@gmail.com
+
+— Xiangrong

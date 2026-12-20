@@ -1,0 +1,4 @@
+## config.yaml
+samplelist: <HPC_ROOT>/00.sheep_goatGTEx/02.goatGTEx/yunshang/wgs/sample.list
+reffa: <HPC_ROOT>/01.genome/goat/reference/goat.fna
+dbsnp: <HPC_ROOT>/01.genome/goat/refpanel/allchr.vcf

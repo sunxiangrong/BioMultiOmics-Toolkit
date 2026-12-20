@@ -1,9 +1,18 @@
-# 01_SheepGTEx｜绵羊多组织遗传调控图谱与 Post-GWAS 整合
+# 01_SheepGTEx｜绵羊多组织遗传调控图谱：性状关联注释与 GWAS–molQTL 应用
 
 > **发表状态**：*Nature Genetics* 2026 已正式发表（并列第一作者，PubMed `43004001`；bioRxiv `10.1101/2025.11.03.686346`）。  
-> **数据规模**：2,816 只绵羊、51 种组织、6,761 份 RNA-seq；整合 34 个复杂性状、11 个品种/群体（GWAS 样本量中位数 2,131）。  
+> **数据规模**：2,816 只绵羊、51 种组织、6,761 份 RNA-seq；整合 34 个复杂性状、11 个品种/群体（GWAS 样本量中位数 2,131）。
+
+![SheepGTEx trait annotation: GWAS / bulk molQTL / ieQTL joint regional association](../../assets/toolkit_showcase.png)
+*主图说明：文章 Fig. 1 图形摘要见[已发表文章 / bioRxiv 预印本](https://doi.org/10.1101/2025.11.03.686346)；上图 (a) 为本工具箱的共定位三轨联合区域关联图模板（GWAS / bulk molQTL / ieQTL，演示数据），即性状关联位点注释所用的可视化视图，(b)(c) 为匹配对照遗传力比较与单细胞性状富集模板。*
+
+## 贡献与定位
+
+本人在 SheepGTEx 中的贡献以**性状关联注释与 GWAS 结合 molQTL 的应用**为主：以分子 QTL 证据注释 34 个复杂性状的 GWAS 位点，并通过 GWAS–molQTL 共定位与 TWAS 优先排序识别候选调控机制。TWAS 模块（原独立仓 `sheep-twas`）已并入本项目，见 [`twas/`](twas/README.md)；相关 post-GWAS 方法作为 multi-omics 方法的一部分统一维护。
 
 ## 1. 完整分析链与公开工具箱映射
+
+下表中 RNA-seq 预处理与 molQTL 映射属数据处理层（`01_server_pipelines/`），共定位、TWAS 与精细定位属 multi-omics 方法维护与应用。
 
 | 阶段 | 分析方法 | 关键参数与统计边界 | 对应公开工具箱模块 |
 | :---: | :--- | :--- | :--- |

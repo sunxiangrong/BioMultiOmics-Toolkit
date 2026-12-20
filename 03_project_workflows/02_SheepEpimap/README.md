@@ -1,7 +1,13 @@
 # 02_SheepEpimap｜绵羊多组织表观调控注释与跨物种遗传力富集
 
-> **发表状态**：*Nature Genetics* 在审（bioRxiv `10.64898/2026.08.22.746371`）。  
+> **发表状态**：*Nature Genetics* 在审（并列第一作者、共同通讯作者；bioRxiv `10.64898/2026.08.22.746371`）。  
 > **数据规模**：43 种成年组织、516 份 CUT&Tag/ATAC/RNA 数据集；核心调控资产为 FAANG/SheepEpimap E5 活性增强子（`Oar_v4.0 / UCSC oviAri4`）及全染色质状态注释（`E1–E11`）。
+
+> **主图占位**：SheepEpimap 图谱概览图（bioRxiv 预印本 Fig. 1，43 组织 / 516 profiles 调控注释全景）将置于此处；现阶段见[预印本](https://doi.org/10.64898/2026.08.22.746371)。*Overview figure (preprint Fig. 1) to be added here.*
+
+本项目的富集与注释方法作为 multi-omics 方法的一部分统一维护（含 post-GWAS 分析）；上游数据处理见工具箱数据处理层 [`01_server_pipelines/`](../../01_server_pipelines/README.md)。
+
+**代码入口**：跨物种调控注释与 LDSC 准备见 [`genome_functional/`](genome_functional/README.zh.md)（英文说明见 [`genome_functional/SOURCE_README.md`](genome_functional/SOURCE_README.md)，方法见 [`genome_functional/docs/ldsc_workflow.md`](genome_functional/docs/ldsc_workflow.md)）；官方 LDSC 分层遗传力富集（含 0-based BED → 1-based BIM 无 1-bp 偏移的 `.annot.gz` 构建）见 [`01_server_pipelines/04_post_gwas_methods/12_official_sldsc_baseline_pipeline.sh`](../../01_server_pipelines/04_post_gwas_methods/12_official_sldsc_baseline_pipeline.sh) 与 [`12b_build_and_summarize_sldsc.py`](../../01_server_pipelines/04_post_gwas_methods/12b_build_and_summarize_sldsc.py)。旧的 `build_sheep_custom_ldsc_annots.py` 已 superseded，不再随仓分发，请勿使用其 1-bp 偏移的注释构建逻辑。
 
 ## 1. 三大核心富集/注释分支
 
