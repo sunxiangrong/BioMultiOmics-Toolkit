@@ -1,16 +1,14 @@
-# 03_project_workflows｜按具体项目组织的完整分析链
+# 03_project_workflows — End-to-End Workflows by Research Project
 
-> **为什么需要这一层？**  
-> `01_server_pipelines/` 与 `02_interactive_notebooks/` 沉淀的是**跨项目通用方法与通用作图模板**；而真实科研推进是以**具体课题/文章**为单位的（例如 `SheepGTEx`、`SheepEpimap`、`SheepCA`、`SheepGWAS / Goat WGS`、`Cattle bTB Post-GWAS`）。  
-> 本目录把每个具体项目的**完整分析链路、专属参数/物种坐标系、统计口径与方法边界**逐一写清，做到“既能按方法查通用工具，又能按项目看完整故事”。
+English | [中文说明](README.zh-CN.md)
 
-## 项目目录总览
+While `01_server_pipelines/` and `02_interactive_notebooks/` provide **cross-project reusable methods and figure templates**, real research progresses by **study/manuscript**. Each folder below documents the complete analysis chain, species/coordinate assumptions, and statistical boundaries for one project.
 
-| 目录 | 对应课题 / 论文 | 核心物种与规模 | 涵盖方法链 |
+| Directory | Study / Status | Species & Scale | Analysis Chain |
 | :--- | :--- | :--- | :--- |
-| **[`01_SheepGTEx/`](01_SheepGTEx/README.md)** | *Nature Genetics* 2026（已发表，并列一作，PubMed `43004001`） | 绵羊（2,816 羊 / 51 组织 / 6,761 RNA-seq / 34 性状） | Bulk RNA-seq → TensorQTL → LDAK/SumHer → GWAS–molQTL coloc → S-PrediXcan/S-MultiXcan → SuSiE（含 SMR 扩展接口）  |
-| **[`02_SheepEpimap/`](02_SheepEpimap/README.md)** | *Nature Genetics* 在审（bioRxiv `10.64898/2026.08.22.746371`） | 绵羊（43 组织 / 516 组学数据，Oar_v4.0 / oviAri4） | 表观调控注释 / ChromHMM / FAANG E5 活性增强子 → 遗传力/匹配背景富集 → GWAS–ieQTL 候选位点轨迹衔接  |
-| **[`03_SheepCA/`](03_SheepCA/README.md)** | Zhang, X., Sun, X. (co-first, 2nd listed) et al.；VIBE 2026 海报展示 | 绵羊单细胞（146.6 万细胞 / 42 组织 / 129 细胞类型） | DWLS 去卷积 → OmiGA ieQTL（980 记录 / 879 ieGenes）→ bulk–ieQTL coloc → scPagwas → 人羊跨物种表达桥接与疾病映射 |
-| **[`04_SheepGWAS_and_GoatWGS/`](04_SheepGWAS_and_GoatWGS/README.md)** | 上游群体基因型与 GWAS 底座 | 绵羊（8 批 / 2,221 羊 / 149 GWAS）+ 福建山羊（70 / 226 样本，ARS1） | ENA 下载/MD5 → fastp/BWA/GATK4 gVCF → Joint Calling → GLIMPSE2/Beagle 填充 → PCA/QC → METAL → GCTA-COJO → SNP 表型预测  |
-| **[`05_Cattle_bTB_PostGWAS/`](05_Cattle_bTB_PostGWAS/README.md)** | UCD 牛结核跨物种 Post-GWAS（Paper 1 & Paper 2 蓝图） | 荷斯坦-弗里西安奶牛（14,987 头，UMD3.1.1 → ARS-UCD1.2） | 多模型 GWAS（GCTA/PLINK2/REGENIE/LDAK）→ 遗传力/A+D 异方差 → E-MAGMA → COJO/SuSiE → FAANG/S-LDSC（实验原型）→ 35×7 coloc → TWAS → SMR/HEIDI  |
-| **[`06_Australia_MultiOmics_and_DL_Fusion/`](06_Australia_MultiOmics_and_DL_Fusion/README.md)** | 2027 年 DEECA（Victoria, Australia）访问研究：澳洲绵羊 post-GWAS 与多组学整合，深度学习融合为后续方向（in active development） | 澳洲 Merino / 多品种 GWAS × 三套绵羊图谱 | 跨群体 Meta → SuSiE/SMR/sc-linker → SIQReg / CellGemma / 底层多组学深度学习融合  |
+| **[`01_SheepGTEx/`](01_SheepGTEx/README.md)** | *Nature Genetics* 2026 (published, co-first author, PubMed `43004001`) | Sheep (2,816 animals / 51 tissues / 6,761 RNA-seq / 34 traits) | Bulk RNA-seq → TensorQTL → LDAK/SumHer → GWAS–molQTL coloc/fastENLOC → S-PrediXcan/S-MultiXcan (`twas/`) → MESuSiE |
+| **[`02_SheepEpimap/`](02_SheepEpimap/README.md)** | bioRxiv preprint (`10.64898/2026.08.22.746371`), under review at *Nature Genetics* | Sheep (43 tissues / 516 epigenomic profiles, `Oar_v4.0`) | Chromatin states / FAANG E5 enhancers → 10,000× permutation → official cross-species S-LDSC (`genome_functional/`) → matched-background enrichment |
+| **[`03_SheepCA/`](03_SheepCA/README.md)** | Manuscript in prep (Zhang, X., Sun, X. co-first, 2nd listed); VIBE 2026 poster | Sheep single-cell (1.46M cells / 42 tissues / 129 cell types) | DWLS deconvolution → OmiGA ieQTL (`12.relaxed_tpm_q001`) → bulk–ieQTL coloc → `scPagwas` → cross-species human disease bridging |
+| **[`04_SheepGWAS_and_GoatWGS/`](04_SheepGWAS_and_GoatWGS/README.md)** | Upstream genotype & GWAS foundation | Sheep (8 batches / 2,221 animals / 149 GWAS) + Goat (70 / 226 samples, `ARS1`) | ENA/MD5 → `fastp`/`BWA`/`GATK4` gVCF → Joint Calling → GLIMPSE2/Beagle → PCA/QC → METAL → GCTA-COJO → ML prediction |
+| **[`05_Cattle_bTB_PostGWAS/`](05_Cattle_bTB_PostGWAS/README.md)** | UCD bovine tuberculosis cross-species validation | Holstein-Friesian cattle (14,987 cows, `ARS-UCD1.2`) | Multi-model GWAS → heritability → E-MAGMA → COJO/SuSiE → 35×7 CattleGTEx coloc → TWAS → SMR/HEIDI |
+| **[`06_Australia_MultiOmics_and_DL_Fusion/`](06_Australia_MultiOmics_and_DL_Fusion/README.md)** | DEECA (Feb–May 2027) visiting research & future fusion modelling | Australian Merino / multi-breed GWAS × sheep atlases | Cross-population meta → SuSiE/SMR/`sc-linker` → developing towards end-to-end multi-omics fusion modelling |
